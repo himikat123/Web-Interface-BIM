@@ -320,7 +320,7 @@
     "humidityOut": "Humedad exterior",
     "batterySymbol": "Símbolo de batería",
     "batteryVoltage": "Voltaje de batería",
-    "batteryPercentage": "Nivel de batería (%)",
+    "batteryPercentage": "Porcentaje de batería",
     "batteryLevel": "Nivel de batería",
     "additionalDescription": "Descripción adicional",
     "comfortLevel": "Nivel de confort",

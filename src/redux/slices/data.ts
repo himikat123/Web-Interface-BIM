@@ -13,12 +13,6 @@ export const dataSlice = createSlice({
         wsConnected: true,
         updateData: true,
         dataFetching: false,
-        ...(device() === 'WeatherMonitorBIM'
-            ? {
-                adc: 0
-            }
-            : {}
-        ),
         state: "",
         fw: "",
         ...(device() === 'WeatherMonitorBIM32'
@@ -86,6 +80,17 @@ export const dataSlice = createSlice({
         analog: {
             volt: -1
         },
+        ...(device() === 'WeatherMonitorBIM'
+            ? {
+                battery: {
+                    adc: -1,
+                    volt: -1,
+                    percent: -1,
+                    level: -1
+                }
+            }
+            : {}
+        ),
         ...(device() === 'WeatherMonitorBIM32'
             ? {
                 wsensor: {

@@ -15,7 +15,7 @@ export default function SensorTypeBatLevel() {
     const sensors = [];
     sensors.push("--");
     if(device() === 'WeatherMonitorBIM32') sensors.push(i18n.t('wirelessSensor.singular'));
-    if(device() === 'WeatherMonitorBIM') sensors.push(`${i18n.t('battery')} (${batLevelStr(data.adc ?? -1, config.batK ?? 0)})`);
+    if(device() === 'WeatherMonitorBIM') sensors.push(`${i18n.t('battery')} (${batLevelStr(data.battery?.adc ?? -1, config.batK ?? 0)})`);
     sensors.push('Thingspeak');
 
     return <SelectSwitch label={i18n.t('dataSource.singular')}

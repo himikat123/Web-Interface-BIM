@@ -20,8 +20,8 @@ export default function lcdGetBatteryLevel(config: iConf, data: iDat) {
             }
         }
         else {
-            if(vl.validateBatteryADC(data.adc ?? 0)) {
-                level = batLevel(batPercent(1, data.adc ?? 0, config.batK ?? 0));
+            if(vl.validateBatteryADC(data.battery?.adc ?? 0)) {
+                level = batLevel(batPercent(1, data.battery?.adc ?? 0, config.batK ?? 0));
             }
         }
     }

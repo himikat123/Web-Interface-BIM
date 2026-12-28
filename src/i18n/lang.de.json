@@ -320,7 +320,7 @@
     "humidityOut": "Außenluftfeuchtigkeit",
     "batterySymbol": "Batteriesymbol",
     "batteryVoltage": "Batteriespannung",
-    "batteryPercentage": "Batteriestatus (%)",
+    "batteryPercentage": "Akkustand in Prozent",
     "batteryLevel": "Batteriestufe",
     "additionalDescription": "Zusätzliche Beschreibung",
     "comfortLevel": "Komfortstufe",

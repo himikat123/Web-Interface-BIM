@@ -20,9 +20,9 @@ export default function CardSleepVoltage() {
                 {i18n.t('batteryVoltage')}:
                 <Indication error={false} 
                     value={<>
-                        {validateBatteryADC(data.adc ?? 0)
-                            ? bat.batVoltageStr(data.adc ?? 0, config.batK ?? 0) + " (" 
-                                + bat.batPercentStr(data.adc ?? 0, config.batK ?? 0) + ")"
+                        {validateBatteryADC(data.battery?.adc ?? 0)
+                            ? bat.batVoltageStr(data.battery?.adc ?? 0, config.batK ?? 0) + " (" 
+                                + bat.batPercentStr(data.battery?.adc ?? 0, config.batK ?? 0) + ")"
                             : "--"
                         }
                     </>} 

@@ -7,6 +7,7 @@ import tempHum from '../../atoms/indications/tempHum';
 import temp from '../../atoms/indications/temp';
 import light from '../../atoms/indications/light';
 import analog from '../../atoms/indications/analog';
+import battery from '../../atoms/indications/batteryCalc';
 import * as vl from '../../atoms/validateValues';
 import type { iConfig } from "../../redux/configTypes";
 import type { iData } from "../../redux/dataTypes";
@@ -22,6 +23,7 @@ export default function CardStatusSensors() {
     const max44009indications = light(config.sensors.max44009, data.max44009);
     const bh1750indications = light(config.sensors.bh1750, data.bh1750);
     const analogIndications = analog(config.sensors.analog, data.analog);
+    const batteryIndications = battery(data.battery);
 
     return <div className='text-center'>
         <h2 className='text-xl'>{i18n.t('sensor.plural')}</h2>
@@ -78,9 +80,10 @@ export default function CardStatusSensors() {
         </div>}
 
         <div className='mt-4'>
-            {i18n.t('analogInput')}: <span className="text-blue-700 dark:text-blue-400">
-                {analogIndications}
-            </span>
+            {(config.sleep ?? 0) > 0
+                ? <>{i18n.t('battery')}: <span className="text-blue-700 dark:text-blue-400">{batteryIndications}</span></>
+                : <>{i18n.t('analogInput')}: <span className="text-blue-700 dark:text-blue-400">{analogIndications}</span></>
+            }
         </div>
     </div>
 }

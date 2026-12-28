@@ -122,6 +122,12 @@ const data = (cookieCode) => {
         analog: {
             volt: random(0, 2)
         },
+        battery: {
+            adc: 678,
+            volt: 3.89,
+            percent: 87,
+            level: 3
+        },
         wsensor: {
             time: [
                 Math.floor(date - random(300, 360)), // 5 - 6 minutes ago

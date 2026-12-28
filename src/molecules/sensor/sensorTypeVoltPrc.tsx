@@ -13,8 +13,8 @@ export default function SensorTypeVoltPrc() {
 
     return <SelectSwitch label={i18n.t('sensorType')}
         options={[
-            `${i18n.t('voltage')} (${bat.batVoltageStr(data.adc ?? 0, config.batK ?? 0)})`,
-            `${i18n.t('batteryPercentage')} (${bat.batPercentStr(data.adc ?? 0, config.batK ?? 0)})`
+            `${i18n.t('voltage')} (${bat.batVoltageStr(data.battery?.adc ?? 0, config.batK ?? 0)})`,
+            `${i18n.t('batteryPercentage')} (${bat.batPercentStr(data.battery?.adc ?? 0, config.batK ?? 0)})`
         ]}
         value={config.display.source.volt.thingType}
         onChange={val => dispatch(cf.displaySourceVoltThingTypeChange(val))}

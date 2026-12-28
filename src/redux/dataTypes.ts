@@ -5,6 +5,7 @@ import type {
 import type { iSensorWeatherData } from './dataTypes/weather';
 import type { iSensorWsensData } from './dataTypes/wsensor';
 import type { iNetwork } from './dataTypes/network';
+import type { iBattery } from './dataTypes/battery';
 
 export interface iDat {
     dataState: string,
@@ -12,7 +13,6 @@ export interface iDat {
     updateData: boolean,
     dataFetching: boolean,
     logged: string,
-    adc?: number,
     fw: string,
     esp32?: iSensorTdata,
     runtime: number,
@@ -32,6 +32,7 @@ export interface iDat {
     analog: iSensorAdata,
     wsensor?: iSensorWsensData,
     weather: iSensorWeatherData,
+    battery?: iBattery,
     thing: {
         time: number,
         data: number[],
@@ -41,7 +42,7 @@ export interface iDat {
         total: number,
         free: number,
         list: string
-    }
+    },
 }
 
 export interface iData {

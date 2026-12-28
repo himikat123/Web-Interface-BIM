@@ -6,6 +6,7 @@ import * as calculate from '../calculate';
 import * as bat from '../indications/battery';
 import type { iConf } from "../../redux/configTypes";
 import type { iDat } from '../../redux/dataTypes';
+import * as D from "../constants/displayTypes";
 
 export default function lcdGetVoltage(config: iConf, data: iDat) {
     let value = '';
@@ -37,8 +38,8 @@ export default function lcdGetVoltage(config: iConf, data: iDat) {
             } 
             else {
                 switch(config.display.source.volt.thingType) {
-                    case 0: value = bat.batVoltageStr(data.adc ?? 0, config.batK ?? 0); break;
-                    case 1: value = bat.batPercentStr(data.adc ?? 0, config.batK ?? 0); break;
+                    case 0: value = bat.batVoltageStr(data.battery?.adc ?? 0, config.batK ?? 0); break;
+                    case 1: value = bat.batPercentStr(data.battery?.adc ?? 0, config.batK ?? 0); break;
                     default: value = "--"; break;
                 }
             }
@@ -60,10 +61,17 @@ export default function lcdGetVoltage(config: iConf, data: iDat) {
             }; 
             break;
         case 3: // Date
-            value = moment().locale(locale).format('ll');
-            value = value.replaceAll(' de', '');
-            value = value.replace(/(?<!\d)\./g, '');
-            value = value.replace(/\s[гр]$/, '');
+            if((device() === 'WeatherMonitorBIM') || ((config.display.model ? config.display.model[0] : 0) === D.ILI9341)) {
+                if(locale === 'en') value = moment().format('MM/DD/YYYY');
+                else if(locale === 'es') value = moment().format('DD/MM/YYYY');
+                else value = moment().format('DD.MM.YYYY');
+            }
+            else {
+                value = moment().locale(locale).format('ll');
+                value = value.replaceAll(' de', '');
+                value = value.replace(/(?<!\d)\./g, '');
+                value = value.replace(/\s[гр]$/, '');
+            }
             type = 'date';
             break;
         case (device() === 'WeatherMonitorBIM32' ? 4 : 104): // BME680 IAQ

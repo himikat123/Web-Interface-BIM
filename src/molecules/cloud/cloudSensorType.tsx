@@ -92,9 +92,9 @@ export default function CloudSensorType(props: iCloudSensorType) {
     if(device() === 'WeatherMonitorBIM') {
         sensors.push([`${r} (${esp32indications.runtime})`]);
         sensors.push([
-            `${bv} (${bat.batVoltageStr(data.adc ?? 0, config.batK ?? 0)})`, 
-            `${bp} (${bat.batPercentStr(data.adc ?? 0, config.batK ?? 0)})`, 
-            `${bl} (${bat.batLevelStr(data.adc ?? -1, config.batK ?? 0)})`
+            `${bv} (${bat.batVoltageStr(data.battery?.adc ?? 0, config.batK ?? 0)})`, 
+            `${bp} (${bat.batPercentStr(data.battery?.adc ?? 0, config.batK ?? 0)})`, 
+            `${bl} (${bat.batLevelStr(data.battery?.adc ?? -1, config.batK ?? 0)})`
         ]);
     }
     if(device() === 'WeatherMonitorBIM32') {

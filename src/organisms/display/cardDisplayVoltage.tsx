@@ -41,7 +41,7 @@ export default function CardDisplayVoltage() {
 
             {/* Thingspeak */}
             {config.display.source.volt.sens === 2 && <div className="mt-8">
-                {device() === 'WeatherMonitorBIM32' && <ThingVoltType />}
+                <ThingVoltType />
                 <ThingspeakField value={config.display.source.volt.thing}
                     changeValue={val => dispatch(cf.displaySourceVoltThingChange(val))} 
                 />
