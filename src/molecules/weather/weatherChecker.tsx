@@ -147,46 +147,49 @@ export default function WeatherChecker() {
             .catch(err => console.error(err));
         }
         else {
-            fetch(current)
-            .then((response: Response): Promise<string> => response.text())
-            .then(xmlString => {
-                setLoading(false);
-                try {
-                    const parser = new DOMParser();
-                    const xmlDoc = parser.parseFromString(xmlString, "text/xml");
+            if(config.weather.cityid) {
+                fetch(current)
+                .then((response: Response): Promise<string> => response.text())
+                .then(xmlString => {
+                    setLoading(false);
+                    try {
+                        const parser = new DOMParser();
+                        const xmlDoc = parser.parseFromString(xmlString, "text/xml");
 
-                    const locationNode = xmlDoc.getElementsByTagName("location")[0];
-                    const valuesNode = xmlDoc.getElementsByTagName("values")[0];
+                        const locationNode = xmlDoc.getElementsByTagName("location")[0];
+                        const valuesNode = xmlDoc.getElementsByTagName("values")[0];
 
-                    if(!locationNode || !valuesNode) throw new Error("Неверная структура XML");
+                        if(!locationNode || !valuesNode) throw new Error("Неверная структура XML");
 
-                    setWeatherColor('text-blue-700 dark:text-blue-400');
-                    setTemp((valuesNode.getAttribute("t") || '--') + "°C");
-                    setHum((valuesNode.getAttribute("hum") || '--') + "%");
-                    setPres(String(Math.round(Number(valuesNode.getAttribute("p") || '0'))) + i18n.t('units.mm'));
-                    setWind(Number(valuesNode.getAttribute("ws") || '0').toFixed(1) + i18n.t('units.mps'));
-                    const WIND_DEGREES = [0, 0, 45, 90, 135, 180, 225, 270, 315];
-                    const wdCode = Number(valuesNode.getAttribute("wd") || 0);
-                    setWindDir(WIND_DEGREES[wdCode] ?? 0);
-                    setDescript(valuesNode.getAttribute("descr") || "");
-                    setCity(locationNode.getAttribute("name") || "");
-                    setLat(locationNode.getAttribute("lat") || "");
-                    setLon(locationNode.getAttribute("lng") || "");
-                }
-                catch (error) {
-                    console.error("Ошибка парсинга XML:", error);
-                    setWeatherColor('text-red-700 dark:text-red-400');
-                    setTemp('--');
-                    setHum('--');
-                    setPres('--');
-                    setWind('--');
-                    setWindDir(404);
-                    setDescript(i18n.t('weatherCheckError'));
-                    setCity('--');
-                    setLat('--');
-                    setLon('--');
-                }
-            });
+                        setWeatherColor('text-blue-700 dark:text-blue-400');
+                        setTemp((valuesNode.getAttribute("t") || '--') + "°C");
+                        setHum((valuesNode.getAttribute("hum") || '--') + "%");
+                        setPres(String(Math.round(Number(valuesNode.getAttribute("p") || '0'))) + i18n.t('units.mm'));
+                        setWind(Number(valuesNode.getAttribute("ws") || '0').toFixed(1) + i18n.t('units.mps'));
+                        const WIND_DEGREES = [0, 0, 45, 90, 135, 180, 225, 270, 315];
+                        const wdCode = Number(valuesNode.getAttribute("wd") || 0);
+                        setWindDir(WIND_DEGREES[wdCode] ?? 0);
+                        setDescript(valuesNode.getAttribute("descr") || "");
+                        setCity((locationNode.getAttribute("name") || "") + ", " + (locationNode.getAttribute("country_name") || ""));
+                        setLat(locationNode.getAttribute("lat") || "");
+                        setLon(locationNode.getAttribute("lng") || "");
+                    }
+                    catch (error) {
+                        console.error("Ошибка парсинга XML:", error);
+                        setWeatherColor('text-red-700 dark:text-red-400');
+                        setTemp('--');
+                        setHum('--');
+                        setPres('--');
+                        setWind('--');
+                        setWindDir(404);
+                        setDescript(i18n.t('weatherCheckError'));
+                        setCity('--');
+                        setLat('--');
+                        setLon('--');
+                    }
+                });
+            }
+            else setLoading(false);
         }
     }
 
