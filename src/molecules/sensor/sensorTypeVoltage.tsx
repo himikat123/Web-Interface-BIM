@@ -10,6 +10,7 @@ import tempHumPresIaq from "../../atoms/indications/tempHumPresIaq";
 import tempHumPres from "../../atoms/indications/tempHumPres";
 import tempHum from "../../atoms/indications/tempHum";
 import weather from "../../atoms/indications/forecast";
+import * as D from "../../atoms/constants/displayTypes";
 
 export default function SensorTypeVoltage() {
     const dispatch = useDispatch();
@@ -27,11 +28,19 @@ export default function SensorTypeVoltage() {
     if(device() === 'WeatherMonitorBIM') sensors.push(i18n.t('battery'));
     if(device() === 'WeatherMonitorBIM32') sensors.push(i18n.t('wirelessSensor.singular'));
     sensors.push('Thingspeak');
-    let date = moment().locale(locale).format('ll');
-    date = date.replaceAll(' de', '');
-    date = date.replace(/(?<!\d)\./g, '');
-    date = date.replace(/\s[гр]$/, '');
-    date = date.replace(/\p{L}{4,}/u, m => m.slice(0, 3));
+    let date = '';
+    if((device() === 'WeatherMonitorBIM') || ((config.display.model ? config.display.model[0] : 0) === D.ILI9341)) {
+        if(locale === 'en') date = moment().format('MM/DD/YYYY');
+        else if(locale === 'es') date = moment().format('DD/MM/YYYY');
+        else date = moment().format('DD.MM.YYYY');
+    }
+    else {
+        date = moment().locale(locale).format('ll');
+        date = date.replaceAll(' de', '');
+        date = date.replace(/(?<!\d)\./g, '');
+        date = date.replace(/\s[гр]$/, '');
+        date = date.replace(/\p{L}{4,}/u, m => m.slice(0, 3));
+    }
     sensors.push(`${i18n.t('date')} (${date})`);
     if(device() === 'WeatherMonitorBIM32') {
         sensors.push(`BME680 (${bme680indications.iaq})`);
@@ -40,8 +49,10 @@ export default function SensorTypeVoltage() {
     }
     sensors.push(`BME280 (${i18n.t('absHumidity')} ${bme280indications.aHum})`);
     sensors.push(`BME280 (${i18n.t('dewPoint')} ${bme280indications.dp})`);
-    sensors.push(`DHT22 (${i18n.t('absHumidity')} ${dht22indications.aHum})`);
-    sensors.push(`DHT22 (${i18n.t('dewPoint')} ${dht22indications.dp})`);
+    if(device() === 'WeatherMonitorBIM32') {
+        sensors.push(`DHT22 (${i18n.t('absHumidity')} ${dht22indications.aHum})`);
+        sensors.push(`DHT22 (${i18n.t('dewPoint')} ${dht22indications.dp})`);
+    }
     sensors.push(`SHT21 (${i18n.t('absHumidity')} ${sht21indications.aHum})`);
     sensors.push(`SHT21 (${i18n.t('dewPoint')} ${sht21indications.dp})`);
     sensors.push(`${i18n.t('forecast')} (${i18n.t('absHumidity')} ${weatherindications.aHum})`);
