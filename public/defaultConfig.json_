@@ -1,5 +1,5 @@
 {
-	"v": "BIM_6.0",
+    "v": "BIM_6.0",
 	"comfort": {
 		"temp": {
 			"source": 0,
@@ -47,9 +47,9 @@
 	},
 	"lang": "en",
 	"sleep": 0,
-	"batK": 128,
+	"batK": 128.0,
 	"units": {
-        "pres": 1
+        "pres": 0
     },
 	"clock": {
 		"format": 2,
@@ -100,7 +100,7 @@
 			},
 			"descr": 1
 		},
-		"model": [2]
+		"model": [3]
 	},
 	"sensors": {
 		"bme280": {
