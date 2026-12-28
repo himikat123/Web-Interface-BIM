@@ -18,7 +18,8 @@ export default function Weather() {
     const config = useSelector((state: iConfig) => state.config);
     const [disabled, setDisabled] = useState([false, false, false]);
     const providers = ['openweathermap.org', 'weatherbit.io', 'open-meteo.com', 'gismeteo.ru'];
-    const providersDisabled = device() === 'WeatherMonitorBIM' ? [1, 0, 0, 0] : [0, 0, 0, 0];
+    //const providersDisabled = device() === 'WeatherMonitorBIM' ? [1, 0, 0, 0] : [0, 0, 0, 0];
+    const providersDisabled = device() === 'WeatherMonitorBIM' ? [0, 0, 0, 0] : [0, 0, 0, 0];
 
     useEffect(() => {
         switch(config.weather.provider) {
