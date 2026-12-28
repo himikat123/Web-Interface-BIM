@@ -24,8 +24,8 @@ export default function Sensors() {
     const bme680hum = (data.bme680?.hum ?? -4040) + (config.sensors.bme680?.h ?? 0);
     const bme280temp = data.bme280.temp + config.sensors.bme280.t;
     const bme280hum = data.bme280.hum + config.sensors.bme280.h;
-    const dht22temp = data.dht22.temp + config.sensors.dht22.t;
-    const dht22hum = data.dht22.hum + config.sensors.dht22.h;
+    const dht22temp = (data.dht22.temp ?? -4040) + (config.sensors.dht22?.t ?? 0);
+    const dht22hum = (data.dht22.hum ?? -4040) + (config.sensors.dht22?.h ?? 0);
     const sht21temp = data.sht21.temp + config.sensors.sht21.t;
     const sht21hum = data.sht21.hum + config.sensors.sht21.h;
     const locale = config.lang === 'ua' ? 'uk' : config.lang;
@@ -167,17 +167,17 @@ export default function Sensors() {
         }
     />);
 
-    content.push(<Card header="DHT22" key="DHT22"
+    if(device() === 'WeatherMonitorBIM32') content.push(<Card header="DHT22" key="DHT22"
         content={<>
             {sensorCorrection(false, "t", 
-                config.sensors.dht22.t, 
+                config.sensors.dht22?.t ?? 0, 
                 i18n.t('temperature'), 
                 data.dht22.temp, 
                 (val: number) => dispatch(cf.DHT22TempCorrChange(val)), 
                 config.units.pres
             )}
             {sensorCorrection(false, "h", 
-                config.sensors.dht22.h, 
+                config.sensors.dht22?.h ?? 0, 
                 i18n.t('humidity'), 
                 data.dht22.hum, 
                 (val: number) => dispatch(cf.DHT22HumCorrChange(val)), 

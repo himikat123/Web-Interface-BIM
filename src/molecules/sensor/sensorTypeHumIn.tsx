@@ -30,8 +30,10 @@ export default function SensorTypeHumIn() {
     if(device() === 'WeatherMonitorBIM32') sensors.push(i18n.t('sequence'));
     sensors.push(`BME280 (${bme280indications.hum})`);
     sensors.push(`SHT21 (${sht21indications.hum})`);
-    sensors.push(`DHT22 (${dht22indications.hum})`);
-    if(device() === 'WeatherMonitorBIM32') sensors.push(`BME680 (${bme680indications.hum})`);
+    if(device() === 'WeatherMonitorBIM32') {
+        sensors.push(`DHT22 (${dht22indications.hum})`);
+        sensors.push(`BME680 (${bme680indications.hum})`);
+    }
 
     useEffect(() => {
         setPrevSens(config.display.source.humIn.sens);

@@ -35,7 +35,7 @@ export default function SensorTypeTempIn() {
     sensors.push(`BME280 (${bme280indications.temp})`);
     sensors.push(`BMP180 (${bmp180indications.temp})`);
     sensors.push(`SHT21 (${sht21indications.temp})`);
-    sensors.push(`DHT22 (${dht22indications.temp})`);
+    if(device() === 'WeatherMonitorBIM32') sensors.push(`DHT22 (${dht22indications.temp})`);
     sensors.push(`DS18B20 (${ds18b20indications})`);
     if(device() === 'WeatherMonitorBIM32') sensors.push(`BME680 (${bme680indications.temp})`);
 

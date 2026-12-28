@@ -11,7 +11,7 @@ export default function CloudSourceSensor(props: iCloudSensor) {
     sensors.push('BME280');
     sensors.push('BMP180');
     sensors.push('SHT21');
-    sensors.push('DHT22');
+    if(device() === 'WeatherMonitorBIM32') sensors.push('DHT22');
     sensors.push('DS18B20');
     sensors.push('MAX44009');
     sensors.push('BH1750');

@@ -252,7 +252,11 @@ export const configSlice = createSlice({
                         h: 0,
                         p: 0,
                         i: 0
-                    }
+                    },
+                    dht22: {
+                        t: 0,
+                        h: 0
+                    },
                 }
                 : {}
             ),
@@ -266,10 +270,6 @@ export const configSlice = createSlice({
                 p: 0
             },
             sht21: {
-                t: 0,
-                h: 0
-            },
-            dht22: {
                 t: 0,
                 h: 0
             },
@@ -578,8 +578,8 @@ export const configSlice = createSlice({
         BMP180PresCorrChange: (state, action) => { state.sensors.bmp180.p = action.payload },
         SHT21TempCorrChange: (state, action) => { state.sensors.sht21.t = action.payload },
         SHT21HumCorrChange: (state, action) => { state.sensors.sht21.h = action.payload },
-        DHT22TempCorrChange: (state, action) => { state.sensors.dht22.t = action.payload },
-        DHT22HumCorrChange: (state, action) => { state.sensors.dht22.h = action.payload },
+        DHT22TempCorrChange: (state, action) => { if(state.sensors.dht22) state.sensors.dht22.t = action.payload },
+        DHT22HumCorrChange: (state, action) => { if(state.sensors.dht22) state.sensors.dht22.h = action.payload },
         DS18B20TempCorrChange: (state, action) => { state.sensors.ds18b20.t = action.payload },
         ESP32TempCorrChange: (state, action) => { if(state.sensors.esp32) state.sensors.esp32.t = action.payload },
         MAX44009LightCorrChange: (state, action) => { state.sensors.max44009.l = action.payload },

@@ -80,7 +80,7 @@ export default function CloudSensorType(props: iCloudSensorType) {
         `${ah} (${sht21indications.aHum})`, 
         `${dp} (${sht21indications.dp})`
     ]);
-    sensors.push([
+    if(device() === 'WeatherMonitorBIM32') sensors.push([
         `${t} (${dht22indications.temp})`, 
         `${h} (${dht22indications.hum})`, 
         `${ah} (${dht22indications.aHum})`, 

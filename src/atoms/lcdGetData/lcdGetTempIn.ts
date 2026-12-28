@@ -34,7 +34,7 @@ export default function lcdGetTempIn(sequenceTemp: number, config: iConf, data: 
         case cs[4]: temp = data.bme280.temp + config.sensors.bme280.t; break;
         case cs[5]: temp = data.bmp180.temp + config.sensors.bmp180.t; break;
         case cs[6]: temp = data.sht21.temp + config.sensors.sht21.t; break;
-        case cs[7]: temp = data.dht22.temp + config.sensors.dht22.t; break;
+        case cs[7]: temp = data.dht22.temp + (config.sensors.dht22?.t ?? 0); break;
         case cs[8]: temp = data.ds18b20.temp + config.sensors.ds18b20.t; break;
         case cs[9]: temp = (data.bme680?.temp ?? 0) + (config.sensors.bme680?.t ?? 0); break;
         default: ; break;

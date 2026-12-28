@@ -20,7 +20,7 @@ export interface iSensors {
     bme280: iSensorTHPconfig,
     bmp180: iSensorTPconfig,
     sht21: iSensorTHconfig,
-    dht22: iSensorTHconfig,
+    dht22?: iSensorTHconfig,
     ds18b20: iSensorTconfig,
     esp32?: iSensorTconfig,
     max44009: iSensorLconfig,
