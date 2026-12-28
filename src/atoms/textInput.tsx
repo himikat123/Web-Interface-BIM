@@ -17,11 +17,8 @@ export default function TextInput(props: iTextInput) {
                 ? props.value?.match(props.pattern[0]) ? true : false
                 : !props.value?.match(props.pattern[0]) ? true : false
             : true;
-        const isNotEmpty = props.required 
-            ? props.value 
-                ? true 
-                : false 
-            : true;
+        const trimmedVal = props.value?.trim() ?? '';
+        const isNotEmpty = props.required ? trimmedVal.length > 0 : true;
         if(props.isValid) props.isValid(isValid && isNotEmpty);
         setValid(isValid);
         setNotEmpty(isNotEmpty);
@@ -49,6 +46,16 @@ export default function TextInput(props: iTextInput) {
         return twMerge(cn(classNames));
     }
 
+    const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+        if(!props.onChange || props.readonly || props.type === 'password') return;
+
+        const cleaned = e.target.value.trim().replace(/\s+/g, ' ');
+        if(cleaned !== e.target.value) {
+            e.target.value = cleaned;
+            props.onChange(e);
+        }
+    };
+
     return <>
         <div className={cnMerge([inputClasses.root.base, (valid && notEmpty) ? inputClasses.root.normal : inputClasses.root.error, props.className])}>
             <label className={cnMerge([inputClasses.label, props.value && 'top-0 text-xs'])}>
@@ -63,6 +70,7 @@ export default function TextInput(props: iTextInput) {
                 value={props.value ?? ''}
                 maxLength={props.maxLength} 
                 onChange={props.onChange} 
+                onBlur={handleBlur}
                 readOnly={props.readonly}
                 autoFocus={props.autoFocus ?? false}
             />
