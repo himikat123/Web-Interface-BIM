@@ -104,37 +104,37 @@ export default function lcdGetVoltage(config: iConf, data: iDat) {
                 ? String(bme280dp.toFixed(1)) + '°C'
                 : '--';
             break;
-        case (device() === 'WeatherMonitorBIM32' ? 9 : 6): // DHT22 Absolute humidity
+        case (device() === 'WeatherMonitorBIM32' ? 9 : 600): // DHT22 Absolute humidity
             const dht22aHum = calculate.absoluteHumVal(data.dht22.temp, data.dht22.hum);
             value = vl.vaidateAbsHum(dht22aHum)
                 ? dht22aHum.toFixed(1) + i18n.t('units.gpm')
                 : '--';
             break;
-        case (device() === 'WeatherMonitorBIM32' ? 10 : 7): // DHT22 Dew Point
+        case (device() === 'WeatherMonitorBIM32' ? 10 : 700): // DHT22 Dew Point
             const dht22dp = calculate.dewPointVal(data.dht22.temp, data.dht22.hum);
             value = vl.validateDewPoint(dht22dp, data.dht22.temp)
                 ? String(dht22dp.toFixed(1)) + '°C'
                 : '--';
             break;
-        case (device() === 'WeatherMonitorBIM32' ? 11 : 8): // SHT21 Absolute humidity
+        case (device() === 'WeatherMonitorBIM32' ? 11 : 6): // SHT21 Absolute humidity
             const sht21aHum = calculate.absoluteHumVal(data.sht21.temp, data.sht21.hum);
             value = vl.vaidateAbsHum(sht21aHum)
                 ? sht21aHum.toFixed(1) + i18n.t('units.gpm')
                 : '--';
             break;
-        case (device() === 'WeatherMonitorBIM32' ? 12 : 9): // SHT21 Dew Point
+        case (device() === 'WeatherMonitorBIM32' ? 12 : 7): // SHT21 Dew Point
             const sht21dp = calculate.dewPointVal(data.sht21.temp, data.sht21.hum);
             value = vl.validateDewPoint(sht21dp, data.sht21.temp)
                 ? String(sht21dp.toFixed(1)) + '°C'
                 : '--';
             break;
-        case (device() === 'WeatherMonitorBIM32' ? 13 : 10): // Weather Absolute humidity
+        case (device() === 'WeatherMonitorBIM32' ? 13 : 8): // Weather Absolute humidity
             const weatheraHum = calculate.absoluteHumVal(data.weather.temp, data.weather.hum);
             value = vl.vaidateAbsHum(weatheraHum)
                 ? weatheraHum.toFixed(1) + i18n.t('units.gpm')
                 : '--';
             break;
-        case (device() === 'WeatherMonitorBIM32' ? 14 : 11): // Weather Dew Point
+        case (device() === 'WeatherMonitorBIM32' ? 14 : 9): // Weather Dew Point
             const weatherdp = calculate.dewPointVal(data.weather.temp, data.weather.hum);
             value = vl.validateDewPoint(weatherdp, data.weather.temp)
                 ? String(weatherdp.toFixed(1)) + '°C'
