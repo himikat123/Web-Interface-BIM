@@ -2,8 +2,8 @@ import i18n from '../../i18n/main';
 import Moment from 'react-moment';
 import { getLocale } from '../../atoms/getLocale';
 import { useSelector } from 'react-redux';
-import { iConfig } from "../../redux/configTypes";
-import { iData } from "../../redux/dataTypes";
+import type { iConfig } from "../../redux/configTypes";
+import type { iData } from "../../redux/dataTypes";
 import * as vl from "../../atoms/validateValues";
 
 export default function ThingReceiveDataDate() {
@@ -21,7 +21,7 @@ export default function ThingReceiveDataDate() {
         )}>
             {(data.thing?.time && data.thing.time > 0) ? <>
             {}
-                <Moment unix format="HH:mm:ss DD.MM.YYYY">
+                <Moment unix format="DD.MM.YYYY HH:mm:ss">
                     {data.thing.time + new Date().getTimezoneOffset() * 60}
                 </Moment> (
                     {(config.lang === 'de' || config.lang === 'bg') && i18n.t('ago') + ' '}

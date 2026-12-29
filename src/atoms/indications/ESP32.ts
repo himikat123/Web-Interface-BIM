@@ -1,20 +1,15 @@
+import type { iSensorTconfig } from "../../redux/configTypes/sensors";
+import type { iSensorTdata } from "../../redux/dataTypes/sensors";
 import humanizeDuration from 'humanize-duration';
-import { iConfig } from "../../redux/configTypes";
-import { iData } from "../../redux/dataTypes";
 import * as vl from "../validateValues";
-import { useSelector } from 'react-redux';
 
-export default function ESP32() {
-    const config = useSelector((state: iConfig) => state.config);
-    const data = useSelector((state: iData) => state.data);
-    const locale = config.lang === 'ua' ? 'uk' : config.lang;
+export default function ESP32(conf: iSensorTconfig | undefined, data: iSensorTdata | undefined, runtime: number, lang: string) {
+    const locale = lang === 'ua' ? 'uk' : lang;
+    const temp = data?.temp ?? 40400;
 
     return {
-        temp: vl.validateTemperature(data.esp32?.temp ?? 0) 
-            ? (((data.esp32?.temp ?? 0) + (config.sensors.esp32?.t ?? 0)).toFixed(2) + '°C') 
-            : '--',
-
-        runtime: humanizeDuration(data.runtime * 1000, {
+        temp: vl.validateTemperature(temp) ? (temp + (conf?.t ?? 0)).toFixed(1) + '°C' : '--',
+        runtime: humanizeDuration(runtime * 1000, {
             language: locale, 
             units: ["s"]
         }) 

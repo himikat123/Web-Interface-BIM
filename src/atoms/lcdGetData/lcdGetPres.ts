@@ -1,11 +1,9 @@
-import store from '../../redux/store';
 import device from '../../device';
 import * as vl from "../validateValues";
+import type { iConf } from '../../redux/configTypes';
+import type { iDat } from '../../redux/dataTypes';
 
-export default function lcdGetPres() {
-    const config = store.getState().config;
-    const data = store.getState().data;
-
+export default function lcdGetPres(config: iConf, data: iDat): number {
     let pres = 40400.0;
     const wsensNum = config.display.source.presOut.wsensNum ?? 0;
     const thingNum = config.display.source.presOut.thing;
@@ -16,12 +14,12 @@ export default function lcdGetPres() {
     switch(config.display.source.presOut.sens) {
         case cs[0]: pres = data.weather.pres + config.weather.corr.p; break;
         case cs[1]: if(vl.WsensorDataRelevance(wsensNum)) {
-            pres = vl.validatePressure(data.wsensor?.pres.data[wsensNum] ?? 0) 
-                ? (data.wsensor?.pres.data[wsensNum] ?? 0) + (config.wsensor?.pres.corr[wsensNum] ?? 0) 
+            pres = vl.validatePressureHPA(data.wsensor?.pres.data[wsensNum] ?? 0) 
+                ? (data.wsensor?.pres.data[wsensNum] ?? 0) + (config.wsensor?.pres[wsensNum] ?? 0) 
                 : 40400
         }; break;
         case cs[2]: if(vl.ThingspeakDataRelevance()) {
-            pres = vl.validateThingspeak(
+            pres = vl.validatePressureHPA(
                 data.thing?.data 
                     ? data.thing?.data[thingNum] 
                     : -40400

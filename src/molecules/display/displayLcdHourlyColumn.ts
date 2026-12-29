@@ -1,6 +1,4 @@
-import store from "../../redux/store";
 import { drawScaledImage, printText, fillRect } from "../../atoms/canvas/primitives";
-import { iHourlyWeather } from "../../interfaces";
 import * as icons from "../../atoms/img/icons";
 import * as wind from "../../atoms/img/wind";
 import * as symb from "../../atoms/img/symbols";
@@ -8,63 +6,91 @@ import i18n from "../../i18n/main";
 import moment from 'moment';
 import { getLocale } from "../../atoms/getLocale";
 import lcdColors from "../../atoms/canvas/lcdColors";
+import { hPaToMM } from "../../atoms/indications/hPaMM";
+import { validateTemperature, validatePressureHPA } from "../../atoms/validateValues";
+import * as D from "../../atoms/constants/displayTypes";
+import type { iConf } from "../../redux/configTypes";
 
-export default function displayLcdHourlyColumn(ctx: CanvasRenderingContext2D, 
-    dispModel: number, weather: iHourlyWeather | undefined, num: number, shift: number, type: string
+export default function displayLcdHourlyColumn(
+    ctx: CanvasRenderingContext2D, dispModel: number, temps: number[] | undefined, 
+    hums: number[] | undefined, press: number[] | undefined, icns: number[] | undefined,
+    dates: number[] | undefined, wSpeeds: number[] | undefined, wDirs: number[] | undefined,
+    precs: number[] | undefined, num: number, shift: number, type: string, localPres: number, config: iConf
 ) {
-    const config = store.getState().config;
+    dates = dates === undefined ? Array(24).fill(0) : dates;
     const color = lcdColors();
-    const x = num * (dispModel ? 32 : 36) + (dispModel ? 30 : 38);
-    let y = 86;
     const s = num + shift;
-    const font = dispModel ? 9 : 11;
+    let c = 48, x = 42, y1 = 110, y2 = 20, y3 = 22, y4 = 48, y5 = 23, y6 = 18, 
+        yi = 0, w = 50, iw = 40, f1 = 16, f2 = 12, f3 = 24, f4 = 13, wi = 13;
+    switch(dispModel) {
+        case D.NX4827K043: 
+            c = 48; x = 42; y1 = type === 'hourly' ? 90 : 110; y2 = 16; y3 = 16; y4 = 46; y5 = 24; 
+            y6 = 16; yi = -3; w = 50; iw = 40; f1 = 14; f2 = 12; f3 = 22; f4 = 11; wi = 16;
+            break;
+        case D.ILI9341: 
+            c = 32; x = 30; y1 = 86; y2 = 16; y3 = 14; y4 = 40; y5 = 20; 
+            y6 = 14; yi = 0; w = 36; iw = 30; f1 = 11; f2 = 8; f3 = 14; f4 = 9; wi = 9;
+            break;
+    }
+    const gap = (type === 'historyIn' || type === 'historyOut') ? 8 : 0;
+    let y = y1 + gap;
+    x = c * num + x;
 
-    const temp = weather?.temp[s] !== undefined ? (weather?.temp[s].toFixed(1) + '°') : '--°';
-    printText(ctx, x + 2, y, 36, font + 1, temp, font + 1, 'center', color.TEMP, color.BG);
-    y += 16;
+    const tempUnits = '°C';
+    const t = temps?.[s] ?? 40400;
+    const temp = validateTemperature(t)
+        ? String(Math.round(t))
+        : '--';
+    printText(ctx, x, y, w, f1, temp + tempUnits, f1, 'center', color.TEMP, color.BG);
+    y += y2 + gap;
 
     if(type === 'historyIn' || type === 'historyOut') {
-        const hum = weather?.hum[s] !== undefined ? (Math.round(weather?.hum[s]) + '%') : '--%';
-        printText(ctx, x + 2, y, 36, font, hum, font + 1, 'center', color.HUM, color.BG);
-        y += 14;
+        const hum = hums ? (Math.round(hums[s]) + '%') : '--%';
+        printText(ctx, x, y, w, f1, hum, f1 + 1, 'center', color.HUM, color.BG);
+        y += y3 + gap;
     }
 
     if(type === 'hourly' || type === 'historyOut') {
-        const mm = i18n.t('units.mm');
-        const pres = weather?.pres[s] !== undefined ? (Math.round(weather.pres[s] * 0.75) + mm) : ('--' + mm);
-        printText(ctx, x + 2, y, 36, font, pres, font, 'center', color.PRES, color.BG);
-        y += 14;
+        const presUnits = localPres ? i18n.t('units.hpa') : i18n.t('units.mm');
+        const p = press?.[s] ?? 40400;
+        const pres = validatePressureHPA(p)
+            ? String(Math.round(localPres ? p : hPaToMM(p)))
+            : '--';
+        printText(ctx, x, y, w, f2, pres + presUnits, f2, 'center', color.PRES, color.BG);
+        y += y3 + gap;
     }
 
     if(type === 'hourly') {
-        y -= 4;
         let wIcon = '';
-        switch(weather?.icon[s]) {
-            case 1: wIcon = icons.w_01_d(); break;
-            case 2: wIcon = icons.w_02_d(); break;
-            case 3: wIcon = icons.w_02_d(); break;
-            case 4: wIcon = icons.w_04(); break;
-            case 9: wIcon = icons.w_09(); break;
-            case 10: wIcon = icons.w_10(); break;
-            case 11: wIcon = icons.w_11_d(); break;
-            case 13: wIcon = icons.w_13(); break;
-            case 50: wIcon = icons.w_50(); break;
-            default: wIcon = icons.w_loading(); break;
+        if(icns) {
+            switch(icns[s]) {
+                case 1: wIcon = icons.w_01_d(); break;
+                case 2: wIcon = icons.w_02_d(); break;
+                case 3: wIcon = icons.w_02_d(); break;
+                case 4: wIcon = icons.w_04(); break;
+                case 9: wIcon = icons.w_09(); break;
+                case 10: wIcon = icons.w_10(); break;
+                case 11: wIcon = icons.w_11_d(); break;
+                case 13: wIcon = icons.w_13(); break;
+                case 50: wIcon = icons.w_50(); break;
+                default: wIcon = icons.w_loading(); break;
+            }
         }
-        const size = dispModel ? 30 : 36;
-        drawScaledImage(ctx, wIcon, x, y, size, size);
-        y += 40;
+        else wIcon = icons.w_loading();
+        drawScaledImage(ctx, wIcon, x, y, iw, iw);
+        y += y4 + gap;
 
-        let wd = moment.unix(weather?.date[s] ?? 0).locale(getLocale()).format('dd');
+        let wd = moment.unix(dates[s] ?? 0).utc().locale(getLocale()).format('dd');
         wd = wd.charAt(0).toUpperCase() + wd.slice(1);
-        printText(ctx, x + 2, y, 36, 18, wd, 18, 'center', color.TEXT, color.BG);
-        y += 20;
+        printText(ctx, x, y, w, f3, wd, f3, 'center', color.TEXT, color.BG);
+        y += y5 + gap;
     }
 
-    const dt = moment.unix(weather?.date[s] ?? 0).format('DD');
-    const mo = moment.unix(weather?.date[s] ?? 0).locale(getLocale()).format('MMM').substring(0, 3);
-    printText(ctx, x + 2, y, 36, font, dt + mo, font, 'center', color.TEXT, color.BG);
-    y += 14;
+    const dt = moment.unix(dates[s] ?? 0).utc().format('DD');
+    const mo = moment.unix(dates[s] ?? 0).utc().locale(getLocale()).format('D MMM').split(' ')[1].substring(0, 3);
+
+    printText(ctx, x, y, w, f4, dt + mo, f4, 'center', color.TEXT, color.BG);
+    y += y6 + gap;
 
     let hourFormat;
     switch(config.clock.format) {
@@ -73,17 +99,18 @@ export default function displayLcdHourlyColumn(ctx: CanvasRenderingContext2D,
         case 2: hourFormat = 'H'; break;
         default: hourFormat = 'HH'; break;
     }
-    const tm = moment.unix(weather?.date[s] ?? 0).format(`${hourFormat}:mm`);
-    printText(ctx, x + 2, y, 36, font, tm, font, 'center', color.TEXT, color.BG);
-    y += 14;
+    const tm = moment.unix(dates[s] ?? 0).utc().format(`${hourFormat}:mm`);
+    printText(ctx, x, y, w, f1, tm, f1, 'center', color.TEXT, color.BG);
+    y += y6 + gap;
 
     if(type === 'hourly') {
         const ms = i18n.t('units.mps');
-        const ws = weather?.windSpeed[s] !== undefined ? (Math.round(weather.windSpeed[s]) + ms) : ('--' + ms);
-        printText(ctx, x + 2, y, 36, font, ws, font, 'center', color.TEXT, color.BG);
-        y += 14;
+        const ws = wSpeeds ? (Math.round(wSpeeds[s]) + ms) : ('--' + ms);
+        printText(ctx, x, y, w, f1, ws, f1, 'center', color.TEXT, color.BG);
+        y += y6 + gap;
 
-        const dir = weather?.windDir[s] !== undefined ? weather?.windDir[s] : 0;
+        const dir = wDirs?.[s] ?? 0;
+        const wx = x + w / 2 - f4 / 2;
         if(dir >= 0 && dir <= 360) {
             let img = wind.north();
             if((dir >= 338 && dir <= 360) || (dir >= 0 && dir < 22)) img = wind.north();
@@ -94,15 +121,15 @@ export default function displayLcdHourlyColumn(ctx: CanvasRenderingContext2D,
             else if(dir >= 202 && dir < 247) img = wind.south_west();
             else if(dir >= 247 && dir < 292) img = wind.west();
             else if(dir >= 292 && dir < 338) img = wind.north_west();
-            drawScaledImage(ctx, img, x + 12, y, 12, 12);
+            drawScaledImage(ctx, img, wx, y + yi, wi, wi);
         }
-        else fillRect(ctx, x + 12, y, 12, 12, color.BG);
-        y += 14;
+        else fillRect(ctx, wx, y + yi, wi, wi, color.BG);
+        y += y6 + gap;
 
-        drawScaledImage(ctx, symb.hum(), x + (dispModel ? 4 : 0), y, 8, 10);
-        let pr = weather?.prec[s] ? weather.prec[s].toString() : '0';
-        if(config.weather.provider === 0) pr += (pr === '0' ? i18n.t('units.mm') : '');
+        drawScaledImage(ctx, symb.hum(), x + 2, y + yi, wi * 0.7, wi);
+        let pr = precs?.[s]?.toString() ?? '0';
         if(config.weather.provider === 2) pr += '%';
-        printText(ctx, x + 8, y + 2, 28, font, pr, font, 'center', color.TEXT, color.BG);
+        else pr += (pr === '0' ? i18n.t('units.mm') : '');
+        printText(ctx, x + f4, y + 1, w - f4 * 1.5, f4, pr, f4, 'center', color.HUM, color.BG);
     }
 }

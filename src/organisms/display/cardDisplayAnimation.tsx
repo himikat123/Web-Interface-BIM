@@ -5,8 +5,8 @@ import Card from "../../atoms/card";
 import Button from "../../atoms/button";
 import SelectSwitch from "../../atoms/selectSwitch";
 import RangeInput from "../../atoms/rangeInput";
-import { iConfig } from "../../redux/configTypes";
-import { iDisplay } from "../../interfaces";
+import type { iConfig } from "../../redux/configTypes";
+import type { iDisplay } from "../../interfaces";
 import * as cf from "../../redux/slices/config";
 
 export default function CardDisplayAnimation(props: iDisplay) {
@@ -38,9 +38,9 @@ export default function CardDisplayAnimation(props: iDisplay) {
         fetch(url);
     }
 
-    const sendAnimationSpeed = (val: number) => {
+    const sendAnimationSpeed = () => {
         let url = `${hostUrl()}/esp/animation`;
-        url += `?speed=${val}`;
+        url += `?speed=${config.display.animation?.speed[props.num] ?? 10}`;
         url += `&num=${props.num}`;
         url += `&code=${localStorage.getItem('code') || '0'}`;
         fetch(url);
@@ -73,10 +73,8 @@ export default function CardDisplayAnimation(props: iDisplay) {
                 limitMax={30}
                 step={1}
                 indication={String(config.display.animation ? config.display.animation.speed[props.num] : 0)}
-                onChange={val => {
-                    dispatch(cf.displayAnimationSpeedChange({num: props.num, val: val}));
-                    sendAnimationSpeed(val);
-                }}
+                onChange={val => dispatch(cf.displayAnimationSpeedChange({num: props.num, val: val})) }
+                onRelese={() => sendAnimationSpeed()}
                 className="mt-4"
             />
 
@@ -92,7 +90,7 @@ export default function CardDisplayAnimation(props: iDisplay) {
                 />
             </div>
         </>} /> 
-        : (props.num === 0 && type === 1 && model === 2) 
+        : (props.num === 0 && type === 1 && model === 3) 
             ? <Card className="text-center" content={<>
                 <Button className="bg-green-600 hover:bg-green-700 text-text_dark"
                     label={i18n.t('calibrate')}

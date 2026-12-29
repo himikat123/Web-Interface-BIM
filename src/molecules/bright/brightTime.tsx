@@ -1,19 +1,21 @@
+import { useState } from "react";
 import i18n from "../../i18n/main";
 import { useSelector, useDispatch } from 'react-redux';
 import hostUrl from "../../atoms/hostUrl";
-import { iConfig } from "../../redux/configTypes";
-import { iDisplay } from "../../interfaces";
+import type { iConfig } from "../../redux/configTypes";
+import type { iDisplay } from "../../interfaces";
 import RangeInput from "../../atoms/rangeInput";
 import TimeInput from "../../atoms/timeInput";
 import * as cf from "../../redux/slices/config";
 
 export default function BrightTime(props: iDisplay) {
+    const [br, setBr] = useState(0);
     const dispatch = useDispatch();
     const config = useSelector((state: iConfig) => state.config);
 
-    const sendBright = (bright: number) => {
+    const sendBright = () => {
         let url = `${hostUrl()}/esp/bright`;
-        url += `?bright=${String(bright)}`;
+        url += `?bright=${String(br)}`;
         url += `&num=${props.num}`;
         url += `&code=${localStorage.getItem('code') || '0'}`;
         fetch(url);
@@ -52,9 +54,10 @@ export default function BrightTime(props: iDisplay) {
             step={1}
             indication={String(brDay)}
             onChange={val => {
+                setBr(val);
                 dispatch(cf.displayBrightDayChange({num: props.num, val: val}));
-                sendBright(val);
             }}
+            onRelese={() => sendBright()}
             className="mt-4"
         />
 
@@ -74,9 +77,10 @@ export default function BrightTime(props: iDisplay) {
             step={1}
             indication={String(brNight)}
             onChange={val => {
+                setBr(val);
                 dispatch(cf.displayBrightNightChange({num: props.num, val: val}));
-                sendBright(val);
             }}
+            onRelese={() => sendBright()}
             className="mt-4"
         />
     </>

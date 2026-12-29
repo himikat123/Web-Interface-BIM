@@ -2,7 +2,7 @@ import i18n from "../../i18n/main";
 import { useSelector, useDispatch } from 'react-redux';
 import RangeInput from "../../atoms/rangeInput";
 import * as cf from "../../redux/slices/config";
-import { iConfig } from "../../redux/configTypes";
+import type { iConfig } from "../../redux/configTypes";
 
 export default function SequenceDuration() {
     const dispatch = useDispatch();
@@ -17,5 +17,6 @@ export default function SequenceDuration() {
         step={1}
         indication={String(config.display.source.sequence?.dur ?? 0)}
         onChange={val => dispatch(cf.displaySourceSequenceDurChange(val))}
+        onRelese={() => {}}
     />
 }

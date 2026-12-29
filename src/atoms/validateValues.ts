@@ -9,12 +9,28 @@ export const validateHumidity = (hum: number): boolean => {
     return (hum >= 0 && hum <= 100); 
 }
 
-export const validatePressure = (pres: number): boolean => {
-    return (pres >= 800 && pres <= 1200); 
+export const validatePressureHPA = (pres: number): boolean => {
+    return (pres >= 870 && pres <= 1085); 
+}
+
+export const validatePressureMM = (pres: number): boolean => {
+    return (pres >= 650 && pres <= 815); 
+}
+
+export const vaidateAbsHum = (ah: number | undefined): boolean => {
+    return ah !== undefined && ah >= 0.0 && ah <= 60.0;
+}
+
+export const validateDewPoint = (dp: number | undefined, temp: number | undefined): boolean => {
+    return dp !== undefined && temp !== undefined && dp >= -60.0 && dp <= 60.0 && dp <= temp;
 }
 
 export const validateWindSpeed = (speed: number): boolean => {
-    return (speed >= 0 && speed <= 100)
+    return (speed >= 0 && speed <= 100);
+}
+
+export const validateWindDirection = (dir: number): boolean => {
+    return (dir >= 0 && dir < 360);
 }
 
 export const validateLight = (light: number): boolean => {
@@ -66,7 +82,7 @@ export const validateIaqArrc = (accr: number): boolean => {
 }
 
 export const validateCO2 = (co2: number): boolean => {
-    return (co2 >= 400 && co2 <= 2000); 
+    return (co2 >= 400 && co2 <= 10000); 
 }
 
 export const validateThingspeak = (thng: number): boolean => {
@@ -82,5 +98,5 @@ export const WsensorDataRelevance = (num: number) => {
 export const ThingspeakDataRelevance = () => {
     const config = store.getState().config;
     const data = store.getState().data;
-    return !((data.time - data.thing.time > config.thingspeakReceive.expire * 60) && data.thing.time > 0);
+    return !(((data.time - data.thing.time) > (config.thingspeakReceive.expire * 60)) && data.thing.time > 0);
 }

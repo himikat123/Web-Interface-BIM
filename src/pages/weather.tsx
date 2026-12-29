@@ -8,7 +8,7 @@ import TextInput from "../atoms/textInput";
 import NumberInput from "../atoms/numberInput";
 import WeatherCorrection from "../molecules/weather/weatherCorrection";
 import WeatherChecker from "../molecules/weather/weatherChecker";
-import { iConfig } from "../redux/configTypes";
+import type { iConfig } from "../redux/configTypes";
 import * as cf from "../redux/slices/config";
 import device from "../device";
 import { useEffect, useState } from "react";
@@ -17,12 +17,19 @@ export default function Weather() {
     const dispatch = useDispatch();
     const config = useSelector((state: iConfig) => state.config);
     const [disabled, setDisabled] = useState([false, false, false]);
-    const providers = ['openweathermap.org', 'weatherbit.io', 'open-meteo.com'];
-    const providersDisabled = device() === 'WeatherMonitorBIM' ? [1, 0, 0] : [0, 0, 0];
+    const providers = ['openweathermap.org', 'weatherbit.io', 'open-meteo.com', 'gismeteo.ru'];
+    //const providersDisabled = device() === 'WeatherMonitorBIM' ? [1, 0, 0, 0] : [0, 0, 0, 0];
+    const providersDisabled = device() === 'WeatherMonitorBIM' ? [0, 0, 0, 0] : [0, 0, 0, 0];
 
     useEffect(() => {
-        setDisabled([config.weather.provider > 1, config.weather.provider > 0, false]);
-    }, [config.weather.provider]);
+        switch(config.weather.provider) {
+            case 0: setDisabled([false, false, false]); dispatch(cf.weatherCitySearchChange(0)); break;
+            case 1: setDisabled([false, true, false]); dispatch(cf.weatherCitySearchChange(0)); break;
+            case 2: setDisabled([true, true, false]); dispatch(cf.weatherCitySearchChange(2)); break;
+            case 3: setDisabled([true, false, true]); dispatch(cf.weatherCitySearchChange(1)); break;
+            default: setDisabled([true, true, true]); dispatch(cf.weatherCitySearchChange(0)); break;
+        }
+    }, [config.weather.provider, dispatch]);
 
     const content = <>
         <Card content={<>
@@ -75,7 +82,7 @@ export default function Weather() {
                 />
 
                 <div className="my-8" />
-                <div className="text-center">
+                {config.weather.provider === 0 && <div className="text-center">
                     <Button className="bg-green-600 hover:bg-green-700 text-text_dark"
                         label={i18n.t('cityIdSearchProgram')}
                         onClick={() => window.open(
@@ -84,7 +91,7 @@ export default function Weather() {
                             "noreferrer"
                         )}
                     />
-                </div>
+                </div>}
             </div>}
 
             {config.weather.citysearch === 2 && <div className="my-8">

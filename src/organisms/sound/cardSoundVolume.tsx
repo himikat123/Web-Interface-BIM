@@ -3,16 +3,16 @@ import { useSelector, useDispatch } from 'react-redux';
 import hostUrl from "../../atoms/hostUrl";
 import Card from "../../atoms/card";
 import RangeInput from "../../atoms/rangeInput";
-import { iConfig } from "../../redux/configTypes";
+import type { iConfig } from "../../redux/configTypes";
 import * as cf from "../../redux/slices/config";
 
 export default function CardSoundVolume() {
     const dispatch = useDispatch();
     const config = useSelector((state: iConfig) => state.config);
 
-    const sendVolume = (vol: number) => {
+    const sendVolume = () => {
         let url = `${hostUrl()}/esp/volume`;
-        url += `?vol=${String(vol)}`;
+        url += `?vol=${String(config.sound?.vol ?? 15)}`;
         url += `&code=${localStorage.getItem('code') || '0'}`;
         fetch(url);
     }
@@ -25,9 +25,7 @@ export default function CardSoundVolume() {
         limitMax={30}
         step={1}
         indication={String(config.sound?.vol)}
-        onChange={val => {
-            dispatch(cf.soundVolChange(val));
-            sendVolume(val);
-        }}
+        onChange={val => dispatch(cf.soundVolChange(val)) }
+        onRelese={() => sendVolume()}
     />} />
 }

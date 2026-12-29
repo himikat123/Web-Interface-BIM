@@ -2,27 +2,29 @@ import i18n from "../../i18n/main";
 import { useSelector, useDispatch } from 'react-redux';
 import Card from "../../atoms/card";
 import SelectSwitch from "../../atoms/selectSwitch";
+import Toggle from "../../atoms/toggle";
 import DisplayBrightLimit from "../../molecules/display/displayBrightLimit";
 import DisplayDigitsReassignment from "../../molecules/display/displayDigitsReassignment";
-import { iConfig } from "../../redux/configTypes";
-import { iDisplay } from "../../interfaces";
+import type { iConfig } from "../../redux/configTypes";
+import type { iData } from "../../redux/dataTypes";
+import type { iDisplay } from "../../interfaces";
 import * as cf from "../../redux/slices/config";
 import Indication from "../../atoms/indication";
 
 export default function CardDisplayType(props: iDisplay) {
     const dispatch = useDispatch();
     const config = useSelector((state: iConfig) => state.config);
+    const data = useSelector((state: iData) => state.data)
 
     const types = [
-        {num: 0, title: "--"},
-        {num: 1, title: "LCD/TFT"},
-        {num: 2, title: i18n.t('neopixel')},
-        {num: 3, title: i18n.t('segment7')},
-        //{num: 7, title: i18n.t('matrix')},
-        //{num: 4, title: i18n.t('numitron')},
-        //{num: 5, title: i18n.t('vfd')},
-        //{num: 6, title: i18n.t('nixie')}
-        // TODO отображать IP, отправлять в веб что пришло с беспров. датчиков, в сыром виде
+        { num: 0, title: "--" },
+        { num: 1, title: "LCD/TFT" },
+        { num: 2, title: i18n.t('pixelLEDs') },
+        { num: 3, title: i18n.t('segment7') },
+        //{ num: 4, title: i18n.t('numitron') },
+        //{ num: 5, title: i18n.t('vfd') },
+        //{ num: 6, title: i18n.t('nixie') },
+        //{ num: 7, title: i18n.t('matrix') }
     ];
 
     const disableTypes = [
@@ -31,9 +33,10 @@ export default function CardDisplayType(props: iDisplay) {
     ];
 
     const lcd = [
-        { 'NX4832K035': 140 }, 
-        { 'NX4832T035': 140 },
-        { 'ILI9341': 100 }
+        { 'NX4832K035': 145 }, 
+        { 'NX4832T035': 145 },
+        { 'NX4827K043': 250 },
+        { 'ILI9341': 70 }
     ];
 
     const segment = [
@@ -50,16 +53,18 @@ export default function CardDisplayType(props: iDisplay) {
         { [`8${i18n.t('tubes')}`]: 1280 }
     ];
 
-    const neopixel = [
-        { [`WS2812b (4${i18n.t('digits')}, 1 ${i18n.t('ledPerSegment')})`]: 1800 },
-        { [`WS2812b (4${i18n.t('digits')}, 2 ${i18n.t('ledsPerSegment')})`]: 3480 },
-        { [`WS2812b (4${i18n.t('digits')}, 3 ${i18n.t('ledsPerSegment')})`]: 5160 },
-        { [`WS2812b (6${i18n.t('digits')}, 1 ${i18n.t('ledPerSegment')})`]: 2760 },
-        { [`WS2812b (6${i18n.t('digits')}, 2 ${i18n.t('ledsPerSegment')})`]: 5280 },
-        { [`WS2812b (6${i18n.t('digits')}, 3 ${i18n.t('ledsPerSegment')})`]: 7800 },
-        //{ [`WS2812b (8${i18n.t('digits')}, 1 ${i18n.t('ledPerSegment')})`]: 3720 },
-        //{ [`WS2812b (8${i18n.t('digits')}, 2 ${i18n.t('ledsPerSegment')})`]: 7080 },
-        //{ [`WS2812b (8${i18n.t('digits')}, 3 ${i18n.t('ledsPerSegment')})`]: 10440 }
+    const pixelLEDs = [
+        { [`WS2812b (4 ${i18n.t('digits')})`]: 1500 },
+        { [`WS2812b (6 ${i18n.t('digits')})`]: 2300 },
+        { [`SK9822 (4 ${i18n.t('digits')})`]: 1500 },
+        { [`SK9822 (6 ${i18n.t('digits')})`]: 2300 },
+        { [`SK9822 (8 ${i18n.t('digits')})`]: 3100 }
+    ];
+
+    const leds = [
+        { num: 0, title: `1 ${i18n.t('ledPerSegment')}` },
+        { num: 1, title: `2 ${i18n.t('ledsPerSegment')}` },
+        { num: 2, title: `3 ${i18n.t('ledsPerSegment')}` },
     ];
 
     const vfd = [
@@ -87,8 +92,8 @@ export default function CardDisplayType(props: iDisplay) {
             consums = lcd.map(d => Object.values(d)[0]);
             break;
         case 2: 
-            models = neopixel.map(d => Object.keys(d)[0]);
-            consums = neopixel.map(d => Object.values(d)[0]);
+            models = pixelLEDs.map(d => Object.keys(d)[0]);
+            consums = pixelLEDs.map(d => Object.values(d)[0]);
             break;
         case 3: 
             models = segment.map(d => Object.keys(d)[0]);
@@ -114,16 +119,30 @@ export default function CardDisplayType(props: iDisplay) {
             models = [];
             consums = [];
     }
-    
+
+    function typeChange(val: number) {
+        if(data.cyd !== 1) {
+            dispatch(cf.displayTypeChange({num: props.num, val: val}));
+            dispatch(cf.displayModelChange({num: props.num, val: 0}));
+            dispatch(cf.displayAnimationPointsChange({num: props.num, val: 0}));
+        }
+    }
+
+    function modelChange(val: number) {
+        if(data.cyd !== 1) {
+            dispatch(cf.displayModelChange({num: props.num, val: val}));
+            dispatch(cf.displayAnimationPointsChange({num: props.num, val: 0}));
+            for(let i=0; i<8; i++) {
+                dispatch(cf.displayTimeslotDataChange({slot: i, num: props.num, val: 0}));
+            }
+        }
+    }
+
     return <Card content={<>
         <SelectSwitch label={i18n.t('displayType')}
             options={types}
             value={config.display.type ? config.display.type[props.num] : 0}
-            onChange={val => {
-                dispatch(cf.displayTypeChange({num: props.num, val: val}));
-                dispatch(cf.displayModelChange({num: props.num, val: 0}));
-                dispatch(cf.displayAnimationPointsChange({num: props.num, val: 0}));
-            }}
+            onChange={val => typeChange(val)}
             disabled={disableTypes[props.num]}
         />
 
@@ -131,17 +150,29 @@ export default function CardDisplayType(props: iDisplay) {
             <SelectSwitch label={i18n.t('displayModel')}
                 options={models}
                 value={config.display.model[props.num]}
-                onChange={val => {
-                    dispatch(cf.displayModelChange({num: props.num, val: val}));
-                    dispatch(cf.displayAnimationPointsChange({num: props.num, val: 0}));
-                    for(let i=0; i<8; i++) {
-                        dispatch(cf.displayTimeslotDataChange({slot: i, num: props.num, val: 0}));
-                    }
-                }}
+                onChange={val => modelChange(val)}
+            />
+        </div>}
+
+        {config.display.type && config.display.type[props.num] === 2 && <div className="mt-8">
+            <SelectSwitch label={i18n.t('numberOfLEDs')}
+                options={leds}
+                value={config.display.cntLeds ? config.display.cntLeds[props.num] : 0}
+                onChange={val => dispatch(cf.displayCntLedsChange({num: props.num, val: val}))}
             />
         </div>}
 
         {config.display.type && config.display.type[props.num] > 0 && <>
+            {config.display.type[props.num] === 2 && <div className="mt-8"> 
+                <Toggle label={i18n.t('useSacrificialLED')}
+                    checked={config.display.sLed ? config.display.sLed[props.num] : 0}
+                    onChange={() => dispatch(cf.displaySLedChange({
+                        num: props.num, 
+                        val: config.display.sLed ? config.display.sLed[props.num] ? 0 : 1 : 0
+                    }))}
+                />
+            </div>}
+
             {config.display.type[props.num] <= 2 && <DisplayBrightLimit num={props.num} />}
 
             <div className="mt-4 text-xs">
@@ -149,10 +180,10 @@ export default function CardDisplayType(props: iDisplay) {
                 <Indication error={false} 
                     value={String(
                         config.display.type[props.num] === 2 
-                            ? (Math.round(consums[config.display.model[props.num]] 
+                            ? (Math.round((consums[config.display.model[props.num]] * (config.display.cntLeds ? (config.display.cntLeds[props.num] + 1) : 1)) 
                                 * (config.display.brightness.max ? config.display.brightness.max[props.num] : 1) 
                                 / 255
-                            ) + 1)
+                            ))
                             : consums[config.display.model[props.num]]
                     ) + i18n.t('units.ma')} 
                 />

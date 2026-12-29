@@ -1,22 +1,43 @@
 import i18n from '../../i18n/main';
-import store from '../../redux/store';
-import { printText } from "./primitives";
-import { validatePressure } from "../validateValues";
+import { printText, fillRect } from "./primitives";
+import * as vl from "../validateValues";
 import lcdGetPres from "../lcdGetData/lcdGetPres";
+import { hPaToMM, mmToHPA } from '../indications/hPaMM';
+import * as D from '../constants/displayTypes';
+import lcdColors from './lcdColors';
+import type { iConf } from '../../redux/configTypes';
+import type { iDat } from '../../redux/dataTypes';
 
-export default function lcdShowPressure(ctx: CanvasRenderingContext2D, 
-    prevPres: number | undefined, color: string, bgColor: string
+export default function lcdShowPressure(
+    ctx: CanvasRenderingContext2D, dispModel: number, prevPres: number | undefined, 
+    color: string, bgColor: string, local: number, config: iConf, data: iDat
 ): number {
-    const pres = lcdGetPres();
+    const pres = lcdGetPres(config, data);
+    const bg = lcdColors().BG;
+    const NEXTION = (dispModel === D.NX4832K035 || dispModel === D.NX4832T035 || dispModel === D.NX4827K043);
 
     if(pres !== prevPres) {
-        const model = store.getState().config.display.model[0];
-        const dispModel = (model === 0 || model === 1) ? 0 : 1;
-        const units = i18n.t('units.mm');
-        let p = validatePressure(pres) ? String(Math.round(pres * 0.75)) : '--';
-        p += units;
-        const x = dispModel ? 250 : 286; 
-        printText(ctx, x, 118, 70, 20, p, 21, 'center', color, bgColor);
+        const units = local ? i18n.t('units.hpa') : i18n.t('units.mm');
+        const p = vl.validatePressureHPA(pres) 
+            ? local 
+                ? Math.round(pres)
+                : Math.round(hPaToMM(pres)) 
+            : vl.validatePressureMM(pres)
+                ? local 
+                    ? Math.round(mmToHPA(pres))
+                    : Math.round(pres)
+                : undefined;
+        const prs = (p ? String(Math.round(p)) : '--') + units;
+        const u1000 = (p ?? 0) < 1000;
+
+        let x = 373, y = u1000 ? 163 : 168, w = 103, h = u1000 ? 28 : 22, f = u1000 ? 30 : 24;
+        switch(dispModel) {
+            case D.NX4827K043: x = 375; y = u1000 ? 129 : 132; w = 106; h = u1000 ? 25 : 22; f = u1000 ? 27 : 24; break;
+            case D.ILI9341: x = 250; y = 122; w = 70; h = 16; f = 17; break;
+        }
+
+        if(NEXTION && (p ?? 0) >= 1000) fillRect(ctx, x, y - 8, w, 8, bg);
+        printText(ctx, x, y, w, h, prs, f, 'center', color, bgColor);
     }
 
     return pres;

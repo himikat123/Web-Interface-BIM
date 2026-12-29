@@ -1,17 +1,23 @@
-import store from '../../redux/store';
 import { printText } from "./primitives";
 import getWeekday from '../getWeekday';
+import * as D from '../constants/displayTypes';
+import type { iDat } from '../../redux/dataTypes';
 
-export default function lcdShowWeekday(ctx: CanvasRenderingContext2D,
-    prevWeekDay: string | undefined, color: string, bgColor: string
+export default function lcdShowWeekday(
+    ctx: CanvasRenderingContext2D, dispModel: number, prevWeekDay: string | undefined, 
+    color: string, bgColor: string, data: iDat
 ): string {
-    const weekDay = getWeekday(store.getState().data.time);
+    const weekDay = getWeekday(data.time);
 
     if(weekDay !== prevWeekDay) {
-        const model = store.getState().config.display.model[0];
-        const dispModel = (model === 0 || model === 1) ? 0 : 1;
-        if(weekDay.length === 2) 
-            printText(ctx, 146, dispModel ? 6 : 2, 40, 20, weekDay, dispModel ? 21 : 34, 'left', color, bgColor);
+        if(weekDay.length === 2) {
+            let x = 208, y = 0, w = 64, h = 48, f = 44; // NX4832K(T)035
+            switch(dispModel) {
+                case D.NX4827K043: x = 208; y = 4; w = 64; h = 36; f = 34; break;
+                case D.ILI9341: x = 146; y = 6; w = 40; h = 20; f = 21; break;
+            } 
+            printText(ctx, x, y, w, h, weekDay, f, 'left', color, bgColor);
+        }
     }
 
     return weekDay;

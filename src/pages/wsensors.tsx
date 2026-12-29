@@ -11,12 +11,13 @@ import SelectSwitch from "../atoms/selectSwitch";
 import NumberInput from "../atoms/numberInput";
 import sensorCorrection from "../atoms/sensorCorrection";
 import Indication from "../atoms/indication";
-import { BatPercent } from "../atoms/indications/battery";
-import { iConfig } from "../redux/configTypes";
-import { iData } from "../redux/dataTypes";
+import { batPercentWsensor } from "../atoms/indications/battery";
+import type { iConfig } from "../redux/configTypes";
+import type { iData } from "../redux/dataTypes";
 import { wsensorsValidChange } from "../redux/slices/valid";
 import * as cf from "../redux/slices/config";
 import * as vl from "../atoms/validateValues";
+import * as calculate from "../atoms/calculate";
 
 export default function WSensors() {
     const dispatch = useDispatch();
@@ -24,6 +25,25 @@ export default function WSensors() {
     const data = useSelector((state: iData) => state.data);
     const [hideUnnecessary, setHideUnnecessary] = useState<boolean>(true);
     const [isValid, setIsValid] = useState<boolean[]>([]);
+
+    function extraData(type: string, val: string, expired: boolean, name: string, valid: boolean) {
+        const color = expired ? "text-red-500 dark:text-red-600" : "text-blue-700 dark:text-blue-400";
+        return valid 
+            ? <div className="mt-2 text-center">{type}: 
+                <span className={"ms-1 " + color}>
+                    {val}{name !== '--' ? (', ' + name) : ''}
+                </span>
+            </div>
+            : <div></div>;
+    }
+
+    function temp(wNum: number) {
+        return (data.wsensor?.temp?.data[0][wNum] ?? -4040) + (config.wsensor?.temp[wNum][0] ?? 0);
+    }
+
+    function hum(wNum: number) {
+        return (data.wsensor?.hum?.data[wNum] ?? -4040) + (config.wsensor?.hum[wNum] ?? 0);
+    }
     
     useEffect(() => {
         dispatch(wsensorsValidChange(!isValid.includes(false)));
@@ -58,106 +78,141 @@ export default function WSensors() {
                         />
                     </div>
 
-                    {[...Array(5)].map((x, tempSensorNum: number) => <div key={'t' + tempSensorNum}>
+                    {[...Array(5)].map((_, tempSensorNum: number) => <div key={'t' + tempSensorNum}>
                         {sensorCorrection(!vl.WsensorDataRelevance(wsensorNum), "t", 
-                            config.wsensor?.temp.corr[wsensorNum][tempSensorNum] ?? 0, 
+                            config.wsensor?.temp[wsensorNum][tempSensorNum] ?? 0, 
                             `${i18n.t('temperature')} ${tempSensorNum}`, 
                             data.wsensor?.temp.data[tempSensorNum][wsensorNum] ?? 0, 
                             (val: number) => dispatch(cf.wSensTempChange({val: val, sens: wsensorNum, num: tempSensorNum})), 
-                            -10, 10, 0.1,
+                            config.units.pres,
                             hideUnnecessary,
                             data.wsensor?.temp.name[tempSensorNum][wsensorNum] ?? ''
                         )}
                     </div>)}
 
                     {sensorCorrection(!vl.WsensorDataRelevance(wsensorNum), "h", 
-                        config.wsensor?.hum.corr[wsensorNum] ?? 0, 
+                        config.wsensor?.hum[wsensorNum] ?? 0, 
                         i18n.t('humidity'), 
                         data.wsensor?.hum.data[wsensorNum] ?? 0, 
                         (val: number) => dispatch(cf.wSensHumChange({val: val, num: wsensorNum})),
-                        -10, 10, 0.1, 
+                        config.units.pres,
                         hideUnnecessary,
                         data.wsensor?.hum.name[wsensorNum] ?? ''
                     )}
 
                     {sensorCorrection(!vl.WsensorDataRelevance(wsensorNum), "p", 
-                        config.wsensor?.pres.corr[wsensorNum] ?? 0, 
+                        config.wsensor?.pres[wsensorNum] ?? 0, 
                         i18n.t('pressure'), 
                         data.wsensor?.pres.data[wsensorNum] ?? 0, 
                         (val: number) => dispatch(cf.wSensPresChange({val: val, num: wsensorNum})),
-                        -10, 10, 0.1, 
+                        config.units.pres,
                         hideUnnecessary,
                         data.wsensor?.pres.name[wsensorNum] ?? ''
                     )}
 
+                    {sensorCorrection(!vl.WsensorDataRelevance(wsensorNum), "ws", 
+                        config.wsensor?.wind.speed[wsensorNum] ?? 0, 
+                        i18n.t('windSpeed'), 
+                        data.wsensor?.wind.speed.data[wsensorNum] ?? 0, 
+                        (val: number) => dispatch(cf.wSensWindSpeedChange({val: val, num: wsensorNum})),
+                        config.units.pres,
+                        hideUnnecessary,
+                        data.wsensor?.wind.speed.name[wsensorNum] ?? ''
+                    )}
+
+                    {sensorCorrection(!vl.WsensorDataRelevance(wsensorNum), "wd", 
+                        config.wsensor?.wind.dir[wsensorNum] ?? 0, 
+                        i18n.t('windDirection'), 
+                        data.wsensor?.wind.dir.data[wsensorNum] ?? 0, 
+                        (val: number) => dispatch(cf.wSensWindDirChange({val: val, num: wsensorNum})),
+                        config.units.pres,
+                        hideUnnecessary,
+                        data.wsensor?.wind.dir.name[wsensorNum] ?? ''
+                    )}
+
                     {sensorCorrection(!vl.WsensorDataRelevance(wsensorNum), "l", 
-                        config.wsensor?.light.corr[wsensorNum] ?? 0, 
+                        config.wsensor?.light[wsensorNum] ?? 0, 
                         i18n.t('ambientLight'), 
                         data.wsensor?.light.data[wsensorNum] ?? 0, 
                         (val: number) => dispatch(cf.wSensLightChange({val: val, num: wsensorNum})),
-                        -10, 10, 0.1, 
+                        config.units.pres,
                         hideUnnecessary,
                         data.wsensor?.light.name[wsensorNum] ?? ''
                     )}
 
                     {sensorCorrection(!vl.WsensorDataRelevance(wsensorNum), "co2", 
-                        config.wsensor?.co2.corr[wsensorNum] ?? 0, 
+                        config.wsensor?.co2[wsensorNum] ?? 0, 
                         <span dangerouslySetInnerHTML={{ __html: i18n.t('CO2Level') }} />, 
                         data.wsensor?.co2.data[wsensorNum] ?? 0, 
                         (val: number) => dispatch(cf.wSensCO2Change({val: val, num: wsensorNum})),
-                        -10, 10, 0.1, 
+                        config.units.pres,
                         hideUnnecessary,
                         data.wsensor?.co2.name[wsensorNum] ?? ''
                     )}
 
                     {sensorCorrection(!vl.WsensorDataRelevance(wsensorNum), "hv", 
-                        config.wsensor?.volt.corr[wsensorNum] ?? 0, 
+                        config.wsensor?.volt[wsensorNum] ?? 0, 
                         i18n.t('voltage'), 
                         data.wsensor?.voltage.data[wsensorNum] ?? 0, 
                         (val: number) => dispatch(cf.wSensHighVoltChange({val: val, num: wsensorNum})),
-                        -10, 10, 0.1, 
+                        config.units.pres,
                         hideUnnecessary,
                         data.wsensor?.voltage.name[wsensorNum] ?? ''
                     )}
 
                     {sensorCorrection(!vl.WsensorDataRelevance(wsensorNum), "cr", 
-                        config.wsensor?.curr.corr[wsensorNum] ?? 0, 
+                        config.wsensor?.curr[wsensorNum] ?? 0, 
                         i18n.t('current'), 
                         data.wsensor?.current.data[wsensorNum] ?? 0, 
                         (val: number) => dispatch(cf.wSensCurrentChange({val: val, num: wsensorNum})),
-                        -1, 1, 0.001,
+                        config.units.pres,
                         hideUnnecessary,
                         data.wsensor?.current.name[wsensorNum] ?? ''
                     )}
 
                     {sensorCorrection(!vl.WsensorDataRelevance(wsensorNum), "pw", 
-                        config.wsensor?.pow.corr[wsensorNum] ?? 0, 
+                        config.wsensor?.pow[wsensorNum] ?? 0, 
                         i18n.t('power'), 
                         data.wsensor?.power.data[wsensorNum] ?? 0, 
                         (val: number) => dispatch(cf.wSensPowerChange({val: val, num: wsensorNum})),
-                        -10, 10, 0.1,
+                        config.units.pres,
                         hideUnnecessary,
                         data.wsensor?.power.name[wsensorNum] ?? ''
                     )}
 
                     {sensorCorrection(!vl.WsensorDataRelevance(wsensorNum), "eg", 
-                        config.wsensor?.enrg.corr[wsensorNum] ?? 0, 
+                        config.wsensor?.enrg[wsensorNum] ?? 0, 
                         i18n.t('energy'), 
                         data.wsensor?.energy.data[wsensorNum] ?? 0, 
                         (val: number) => dispatch(cf.wSensEnergyChange({val: val, num: wsensorNum})),
-                        -10, 10, 0.1,
+                        config.units.pres,
                         hideUnnecessary,
                         data.wsensor?.energy.name[wsensorNum] ?? ''
                     )}
 
                     {sensorCorrection(!vl.WsensorDataRelevance(wsensorNum), "fr", 
-                        config.wsensor?.freq.corr[wsensorNum] ?? 0, 
+                        config.wsensor?.freq[wsensorNum] ?? 0, 
                         i18n.t('frequency'), 
                         data.wsensor?.freq.data[wsensorNum] ?? 0, 
                         (val: number) => dispatch(cf.wSensFreqChange({val: val, num: wsensorNum})),
-                        -10, 10, 0.1,
+                        config.units.pres,
                         hideUnnecessary,
                         data.wsensor?.power.name[wsensorNum] ?? ''
+                    )}
+                    <hr className="mt-6 mb-4" />
+                    {extraData(
+                        i18n.t('absHumidity'),
+                        calculate.absoluteHum(temp(wsensorNum), hum(wsensorNum)),
+                        !vl.WsensorDataRelevance(wsensorNum),
+                        data.wsensor?.temp.name[0][wsensorNum] ?? '',
+                        vl.vaidateAbsHum(calculate.absoluteHumVal(temp(wsensorNum), hum(wsensorNum)))
+                    )}
+                    {extraData(
+                        i18n.t('dewPoint'), 
+                        calculate.dewPoint(temp(wsensorNum), hum(wsensorNum)),
+                        !vl.WsensorDataRelevance(wsensorNum),
+                        data.wsensor?.temp.name[0][wsensorNum] ?? '',
+                        vl.validateDewPoint(calculate.dewPointVal(temp(wsensorNum), hum(wsensorNum)), temp(wsensorNum))
                     )}
                 </div>
 
@@ -172,7 +227,7 @@ export default function WSensors() {
                                             (
                                                 (data.wsensor?.bat[wsensorNum] ?? 0) / (300 - (config.wsensor?.bat.k[wsensorNum] ?? 0))
                                             ) * 1000) / 1000).toFixed(3) 
-                                            + i18n.t('units.v') + " " + BatPercent(wsensorNum)
+                                            + i18n.t('units.v') + " " + batPercentWsensor(wsensorNum, data.wsensor?.bat[wsensorNum] ?? 0, config.wsensor?.bat.k[wsensorNum] ?? 0)
                                         : "--"
                                     }
                                 </>} 
@@ -185,6 +240,7 @@ export default function WSensors() {
                         step={0.2}
                         indication={config.wsensor?.bat.k[wsensorNum].toFixed(1) ?? ''}
                         onChange={(val: number) => dispatch(cf.wSensBatKChange({val: val, num: wsensorNum}))}
+                        onRelese={() => {}}
                     />
 
                     <div className="my-8">

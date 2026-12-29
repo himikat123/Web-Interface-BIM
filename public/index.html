@@ -1,9 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
-        <script strategy="beforeInteractive">
+        <script>
             ;(function initTheme() {
-                var theme = localStorage.getItem('theme') || 'light'
+                var theme = localStorage.getItem('theme');
+                if(!theme) {
+                    theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                    localStorage.setItem('theme', theme);
+                }
                 if(theme === 'dark') {
                     document.querySelector('html').classList.add('dark')
                 }
@@ -15,8 +19,14 @@
         <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAeCAMAAAB61OwbAAAAsVBMVEVHcEz3vRz47Bf44Rj47Rf4vxv4wxv48Rf48hf47Bf3vhz4zhr4whv47xf43Bj3vRz48Rf46Bf4xxv40xn43Rj3yRr45xf3wR73xRv48hf48hf3vhv3uxz4xxv47yT3vRz40jL36yj3wRz3yjb/+iX3wCf04iftyyv42Rn32y9mZhX3zxoYM2YYaa/55ixmmcwzZmYdMx03Oz/a0x9Agb+e1+2EdhmqoBz///8AADOZmZlz/hAdAAAAG3RSTlMA87qIde7ildKk3MWHivDE37H24MqV0PquP1rGdCBEAAABrUlEQVR42oWT53LqQAyFZXABTK+5V9riNbiBIf2W93+waHecYDxk8v04P3TO7koaG7oM4Fsip0unU7jDzErPgEXAHYa2SlaGS6/rWZkrgD4SwJpwDLc8zFi2RkGINFygCMEi4UoRcP9GERkhDCJAHATqZjgcwRwJLYJwEGDnmQiRDyOmqU4P6JJwy8gGskRKmZSZjfTgEz9WI4CFOgotE/ZlkmgUZhXHw6+9FugRYrlnZMJiE1xAmn52QHRESh5Pp1P1zvqYH5AwhCu/R3h4//da15fnqq5fL89PSg2gzYpMntSXt/8v+6fL29+zFrgM/cZczwKBhOn5paqyvZRV9Ue7UdFdMulvpgptQGvZcNYpV4IQd0Ez7TbODKZJziOynbFPhq02Hs9RZnnGkVy7F0bQYuy5VeuyTEptl00oULWPKyLXR8o2nxc02JKKoEE+RNEEdqhQGLQ5DvOtJBq/GXd3pMIo4hS3o9ZcWQx8uBIr3ERKUCHQgz4V0IW8BfhIIZDg/mcEHeZDlr4SE+hxCAD9e9/12DWueiz+Cu6wcar6P/x80+8Dv5xOJu3aByonMczEGQvKAAAAAElFTkSuQmCC">
         <title>Web Interface BIM</title>
         <style>
-            .load { width: 100%; height: 100vh; display: flex; align-items: center; }
-            .loader {width: 10px; height: 10px; border-radius: 50%; display: block; margin:15px auto; position: relative; color: #FFF; left: -100px; box-sizing: border-box; animation: shadowRolling 2s linear infinite; }
+            body { margin: 0; }
+            :is(html.dark) { background: #111837; color: #F3F4F6; }
+            .status { display: flex; justify-content: center; align-items: center; width: 100%; height: 100dvh; }
+            .box { width: 36rem; background-color: #F0F5FF; border: 2px solid; border-color: #005C9A; border-radius: 0.5rem; padding: 1em; margin: 1em; }
+            :is(html.dark) .box { background-color: #000525; border-color: #1E3A8A; }
+            #status { font-size: 1.25rem; line-height: 1.75rem; text-align: center; }
+            .load { display: flex; justify-content: center; height: 6rem; }
+            .loader { width: 10px; height: 10px; border-radius: 50%; display: block; margin: 15px auto; position: relative; color: #FFF; left: -100px; box-sizing: border-box; animation: shadowRolling 2s linear infinite; }
             @keyframes shadowRolling {
                 0% {box-shadow: 0px 0 rgba(255, 255, 255, 0), 0px 0 rgba(255, 255, 255, 0), 0px 0 rgba(255, 255, 255, 0), 0px 0 rgba(255, 255, 255, 0);}
                 12% {box-shadow: 100px 0 gray, 0px 0 rgba(255, 255, 255, 0), 0px 0 rgba(255, 255, 255, 0), 0px 0 rgba(255, 255, 255, 0);}
@@ -33,12 +43,15 @@
     <body>
         <noscript>You need to enable JavaScript to run this app.</noscript>
         <div id="root">
-            <div id="status">Loading HTML...</div>
-            <div class="load">
-                <span class="loader"></span>
+            <div class="status">
+                <div class="box">
+                    <h1 id="status">Loading HTML...</h1>
+                    <div class="load">
+                        <span class="loader"></span>
+                    </div>
+                </div>
             </div>
         </div>
-
         <script>
             (function sequentialLoad() {
                 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

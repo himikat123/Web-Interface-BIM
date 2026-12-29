@@ -1,18 +1,21 @@
 import { useSelector, useDispatch } from 'react-redux';
 import Card from "../../atoms/card";
-import { iConfig } from "../../redux/configTypes";
+import type { iConfig } from "../../redux/configTypes";
+import type { iData } from '../../redux/dataTypes';
 import * as cf from "../../redux/slices/config";
 import HistoryChart from "../../molecules/history/historyChart";
 import HistorySensorPres from "../../molecules/history/historySensorPres";
 import WsensorNumber from "../../molecules/wsensor/wsensorNumber";
 import ThingspeakFields from "../../molecules/thingspeak/thingspeakFields";
-import { iCardHistory } from "../../interfaces";
+import type { iCardHistory } from "../../interfaces";
 import Wsensor from '../../atoms/indications/wsensor';
 
 export default function CardHistoryPres(props: iCardHistory) {
     const dispatch = useDispatch();
     const config = useSelector((state: iConfig) => state.config);
-    const wsensorIndications = [`(${Wsensor()[0].pres})`, `(${Wsensor()[1].pres})`];
+    const data = useSelector((state: iData) => state.data);
+    const wsens = Wsensor(config.wsensor, data.wsensor, config.units.pres);
+    const wsensorIndications = [`(${wsens[0].pres})`, `(${wsens[1].pres})`];
 
     return <Card content={<div className="thchart">
         {/* History Chart */}

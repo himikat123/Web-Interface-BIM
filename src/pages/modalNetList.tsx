@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import Modal from "../templates/modal";
 import hostUrl from '../atoms/hostUrl';
-import device from '../device';
 import axios from 'axios';
 import i18n from "../i18n/main";
-import { iData } from "../redux/dataTypes";
-import { iModalNetList } from "../interfaces";
+import type { iData } from "../redux/dataTypes";
+import type { iModalNetList } from "../interfaces";
 import { ReactComponent as SpinnerSVG } from '../atoms/icons/spinner.svg';
 
 export default function ModalNetList(props: iModalNetList) {
@@ -52,24 +51,17 @@ export default function ModalNetList(props: iModalNetList) {
     }
 
     return <>
-        {device() === 'WeatherMonitorBIM32'
-            ? <Modal header={i18n.t('listOfAvailableNetworks')}
-                confirmBtn={() => refresh()}
-                modalClose={() => props.modalClose()}
-                content={list}
-                labelConfirm={<div className='flex items-center'>
-                    {i18n.t('refresh')} 
-                    {updState && <div className='w-4 ms-2'>
-                        <SpinnerSVG />
-                    </div>}
+        <Modal header={i18n.t('listOfAvailableNetworks')}
+            confirmBtn={() => refresh()}
+            modalClose={() => props.modalClose()}
+            content={list}
+            labelConfirm={<div className='flex items-center justify-center'>
+                {i18n.t('refresh')} 
+                {updState && <div className='w-4 ms-2'>
+                    <SpinnerSVG />
                 </div>}
-                labelCancel={i18n.t('close')}
-            />
-            :  <Modal header={i18n.t('listOfAvailableNetworks')}
-                    modalClose={() => props.modalClose()}
-                    content={list}
-                    labelCancel={i18n.t('close')}
-            />
-        }
+            </div>}
+            labelCancel={i18n.t('close')}
+        />
     </>
 }

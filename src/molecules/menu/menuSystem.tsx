@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
 import { iMenuItems } from "../../interfaces";
-import { iConfig } from "../../redux/configTypes";
+import type { iConfig } from "../../redux/configTypes";
 import MenuItem from "../../atoms/menuItem";
 import MenuSubItem from "../../atoms/menuSubItem";
 import i18n from '../../i18n/main';
@@ -11,6 +11,7 @@ import { ReactComponent as FlagRU } from '../../atoms/icons/flagRU.svg';
 import { ReactComponent as FlagPL } from '../../atoms/icons/flagPL.svg';
 import { ReactComponent as FlagUA } from '../../atoms/icons/flagUA.svg';
 import { ReactComponent as FlagBG } from '../../atoms/icons/flagBG.svg';
+import { ReactComponent as FlagES } from '../../atoms/icons/flagES.svg';
 
 export default function MenuSystem(props: iMenuItems) {
     const config = useSelector((state: iConfig) => state.config);
@@ -21,12 +22,13 @@ export default function MenuSystem(props: iMenuItems) {
         mobile={props.mobile} 
         icon={<Gear />} 
         valid={true}
+        submenuOpen={props.submenuOpen}
     >
         <MenuSubItem link={"/language"} 
             current={props.current} 
             title={
                 <div className="flex items-center">
-                    {i18n.t('language')}
+                    {i18n.t('localization')}
                     <div className="w-[31px] h-[24px] border ms-4 lang">
                         {config.lang === 'en' && <FlagEN />}
                         {config.lang === 'de' && <FlagDE />}
@@ -34,6 +36,7 @@ export default function MenuSystem(props: iMenuItems) {
                         {config.lang === 'pl' && <FlagPL />}
                         {config.lang === 'ua' && <FlagUA />}
                         {config.lang === 'bg' && <FlagBG />}
+                        {config.lang === 'es' && <FlagES />}
                     </div>
                 </div>} 
             valid={true} 

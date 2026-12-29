@@ -5,6 +5,7 @@ export const configSlice = createSlice({
     name: 'config',
     initialState: {
         configState: 'default',
+        v: "",
         comfort: {
             temp: {
                 source: 0,
@@ -86,6 +87,16 @@ export const configSlice = createSlice({
             }
         },
         lang: "en",
+        ...(device() === 'WeatherMonitorBIM'
+            ? {
+                sleep: 0,
+	            batK: 0
+            }
+            : {}
+        ),
+        units: {
+            pres: 0
+        },
         clock: {
             format: 0,
             ntp: "",
@@ -97,12 +108,14 @@ export const configSlice = createSlice({
             ...(device() === 'WeatherMonitorBIM32'
                 ? {
                     type: [0, 0],
+                    cntLeds: [0, 0],
+                    sLed: [0, 0],
                     order: [[1, 2, 3, 4, 5, 6, 7, 8], [1, 2, 3, 4, 5, 6, 7, 8]],
                     autoOff: [0, 0],
                     nightOff: {
                         need: [0, 0],
-                        from: [0, 0],
-                        to: [0, 0]
+                        from: ["00:00", "00:00"],
+                        to: ["00:00", "00:00"]
                     },
                     animation: {
                         type: [0, 0],
@@ -189,7 +202,19 @@ export const configSlice = createSlice({
                 },
                 descr: 0,
                 ...(device() === 'WeatherMonitorBIM32' 
-                    ? { 
+                    ? {
+                        wind: {
+                            speed: {
+                                sens: 1,
+                                wsensNum: 0,
+                                thing: 0
+                            },
+                            dir: {
+                                sens: 1,
+                                wsensNum: 0,
+                                thing: 0
+                            }
+                        }, 
                         sequence: {
                             name: ["", "", "", ""],
                             temp: [0, 0, 0, 0],
@@ -212,8 +237,8 @@ export const configSlice = createSlice({
                     eq: 0,
                     hourly: 0,
                     hour: {
-                        from: 0,
-                        to: 0
+                        from: "",
+                        to: ""
                     }
                 }
             }
@@ -227,7 +252,11 @@ export const configSlice = createSlice({
                         h: 0,
                         p: 0,
                         i: 0
-                    }
+                    },
+                    dht22: {
+                        t: 0,
+                        h: 0
+                    },
                 }
                 : {}
             ),
@@ -241,10 +270,6 @@ export const configSlice = createSlice({
                 p: 0
             },
             sht21: {
-                t: 0,
-                h: 0
-            },
-            dht22: {
                 t: 0,
                 h: 0
             },
@@ -272,36 +297,20 @@ export const configSlice = createSlice({
         ...(device() === 'WeatherMonitorBIM32'
             ? {
                 wsensor: {
-                    temp: {
-                        corr: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+                    temp: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]],
+                    hum: [0, 0],
+                    pres: [0, 0],
+                    wind: {
+                        speed: [0, 0],
+                        dir: [0, 0]
                     },
-                    hum: {
-                        corr: [0, 0]
-                    },
-                    pres: {
-                        corr: [0, 0]
-                    },
-                    light: {
-                        corr: [0, 0]
-                    },
-                    co2: {
-                        corr: [0, 0]
-                    },
-                    volt: {
-                        corr: [0, 0]
-                    },
-                    curr: {
-                        corr: [0, 0]
-                    },
-                    pow: {
-                        corr: [0, 0]
-                    },
-                    enrg: {
-                        corr: [0, 0]
-                    },
-                    freq: {
-                        corr: [0, 0]
-                    },
+                    light: [0, 0],
+                    co2: [0, 0],
+                    volt: [0, 0],
+                    curr: [0, 0],
+                    pow: [0, 0],
+                    enrg: [0, 0],
+                    freq: [0, 0],
                     bat: {
                         k: [0, 0],
                         type: [0, 0]
@@ -443,6 +452,9 @@ export const configSlice = createSlice({
         weatherCorrPres: (state, action) => { state.weather.corr.p = action.payload},
 
         languageSwitch: (state, action) => { state.lang = action.payload },
+        sleepChange: (state, action) => { if('sleep' in state) state.sleep = action.payload },
+        batKChange: (state, action) => { if('batK' in state) state.batK = action.payload },
+        unitsPresChange: (state, action) => { state.units.pres = action.payload },
 
         clockFormatChange: (state, action) => { state.clock.format = action.payload },
         clockNtpChange: (state, action) => { state.clock.ntp = action.payload },
@@ -451,6 +463,8 @@ export const configSlice = createSlice({
         clockNtpPeriodChange: (state, action) => { state.clock.ntp_period = action.payload },
 
         displayTypeChange: (state, action) => { if(state.display.type) state.display.type[action.payload.num] = action.payload.val },
+        displayCntLedsChange: (state, action) => { if(state.display.cntLeds) state.display.cntLeds[action.payload.num] = action.payload.val },
+        displaySLedChange: (state, action) => { if(state.display.sLed) state.display.sLed[action.payload.num] = action.payload.val },
         displayModelChange: (state, action) => {
             if(!state.display.hasOwnProperty('model')) state.display.model = []; 
             state.display.model[action.payload.num] = action.payload.val; 
@@ -525,6 +539,12 @@ export const configSlice = createSlice({
         displaySourceBatWsensNumChange: (state, action) => { state.display.source.bat.wsensNum = action.payload },
         displaySourceBatThingChange: (state, action) => { state.display.source.bat.thing = action.payload },
         displaySourceDescrChange: (state, action) => { state.display.source.descr = action.payload },
+        displaySourceWindSpeedSensChange: (state, action) => { if(state.display.source.wind) state.display.source.wind.speed.sens = action.payload },
+        displaySourceWindSpeedWsensNumChange: (state, action) => { if(state.display.source.wind) state.display.source.wind.speed.wsensNum = action.payload },
+        displaySourceWindSpeedThingChange: (state, action) => { if(state.display.source.wind) state.display.source.wind.speed.thing = action.payload },
+        displaySourceWindDirSensChange: (state, action) => { if(state.display.source.wind) state.display.source.wind.dir.sens = action.payload },
+        displaySourceWindDirWsensNumChange: (state, action) => { if(state.display.source.wind) state.display.source.wind.dir.wsensNum = action.payload },
+        displaySourceWindDirThingChange: (state, action) => { if(state.display.source.wind) state.display.source.wind.dir.thing = action.payload },
         displaySourceSequenceNameChange: (state, action) => { if(state.display.source.sequence) state.display.source.sequence.name[action.payload.num] = action.payload.val },
         displaySourceSequenceTempChange: (state, action) => { if(state.display.source.sequence) state.display.source.sequence.temp[action.payload.num] = action.payload.val },
         displaySourceSequenceThngTempChange: (state, action) => { if(state.display.source.sequence) state.display.source.sequence.thngtemp[action.payload.num] = action.payload.val },
@@ -558,24 +578,26 @@ export const configSlice = createSlice({
         BMP180PresCorrChange: (state, action) => { state.sensors.bmp180.p = action.payload },
         SHT21TempCorrChange: (state, action) => { state.sensors.sht21.t = action.payload },
         SHT21HumCorrChange: (state, action) => { state.sensors.sht21.h = action.payload },
-        DHT22TempCorrChange: (state, action) => { state.sensors.dht22.t = action.payload },
-        DHT22HumCorrChange: (state, action) => { state.sensors.dht22.h = action.payload },
+        DHT22TempCorrChange: (state, action) => { if(state.sensors.dht22) state.sensors.dht22.t = action.payload },
+        DHT22HumCorrChange: (state, action) => { if(state.sensors.dht22) state.sensors.dht22.h = action.payload },
         DS18B20TempCorrChange: (state, action) => { state.sensors.ds18b20.t = action.payload },
         ESP32TempCorrChange: (state, action) => { if(state.sensors.esp32) state.sensors.esp32.t = action.payload },
         MAX44009LightCorrChange: (state, action) => { state.sensors.max44009.l = action.payload },
         BH1750LightCorrChange: (state, action) => { state.sensors.bh1750.l = action.payload },
         analogCorrChange: (state, action) => { state.sensors.analog.v = action.payload },
 
-        wSensTempChange: (state, action) => { if(state.wsensor) state.wsensor.temp.corr[action.payload.sens][action.payload.num] = action.payload.val },
-        wSensHumChange: (state, action) => { if(state.wsensor) state.wsensor.hum.corr[action.payload.num] = action.payload.val },
-        wSensPresChange: (state, action) => { if(state.wsensor) state.wsensor.pres.corr[action.payload.num] = action.payload.val },
-        wSensLightChange: (state, action) => { if(state.wsensor) state.wsensor.light.corr[action.payload.num] = action.payload.val },
-        wSensCO2Change: (state, action) => { if(state.wsensor) state.wsensor.co2.corr[action.payload.num] = action.payload.val },
-        wSensHighVoltChange: (state, action) => { if(state.wsensor) state.wsensor.volt.corr[action.payload.num] = action.payload.val },
-        wSensCurrentChange: (state, action) => { if(state.wsensor) state.wsensor.curr.corr[action.payload.num] = action.payload.val },
-        wSensPowerChange: (state, action) => { if(state.wsensor) state.wsensor.pow.corr[action.payload.num] = action.payload.val },
-        wSensEnergyChange: (state, action) => { if(state.wsensor) state.wsensor.enrg.corr[action.payload.num] = action.payload.val },
-        wSensFreqChange: (state, action) => { if(state.wsensor) state.wsensor.freq.corr[action.payload.num] = action.payload.val },
+        wSensTempChange: (state, action) => { if(state.wsensor) state.wsensor.temp[action.payload.sens][action.payload.num] = action.payload.val },
+        wSensHumChange: (state, action) => { if(state.wsensor) state.wsensor.hum[action.payload.num] = action.payload.val },
+        wSensPresChange: (state, action) => { if(state.wsensor) state.wsensor.pres[action.payload.num] = action.payload.val },
+        wSensWindSpeedChange: (state, action) => { if(state.wsensor) state.wsensor.wind.speed[action.payload.num] = action.payload.val },
+        wSensWindDirChange: (state, action) => { if(state.wsensor) state.wsensor.wind.dir[action.payload.num] = action.payload.val },
+        wSensLightChange: (state, action) => { if(state.wsensor) state.wsensor.light[action.payload.num] = action.payload.val },
+        wSensCO2Change: (state, action) => { if(state.wsensor) state.wsensor.co2[action.payload.num] = action.payload.val },
+        wSensHighVoltChange: (state, action) => { if(state.wsensor) state.wsensor.volt[action.payload.num] = action.payload.val },
+        wSensCurrentChange: (state, action) => { if(state.wsensor) state.wsensor.curr[action.payload.num] = action.payload.val },
+        wSensPowerChange: (state, action) => { if(state.wsensor) state.wsensor.pow[action.payload.num] = action.payload.val },
+        wSensEnergyChange: (state, action) => { if(state.wsensor) state.wsensor.enrg[action.payload.num] = action.payload.val },
+        wSensFreqChange: (state, action) => { if(state.wsensor) state.wsensor.freq[action.payload.num] = action.payload.val },
         wSensBatKChange: (state, action) => { if(state.wsensor) state.wsensor.bat.k[action.payload.num] = action.payload.val },
         wSensBatTypeChange: (state, action) => { if(state.wsensor) state.wsensor.bat.type[action.payload.num] = action.payload.val },
         wSensExpireChange: (state, action) => { if(state.wsensor) state.wsensor.expire[action.payload.num] = Math.round(action.payload.val) },
@@ -632,7 +654,8 @@ export const configSlice = createSlice({
 
 export const { 
     configStateChange, 
-    languageSwitch, 
+    languageSwitch, sleepChange, batKChange,
+    unitsPresChange,
     setConfigState, 
     usernameChange, passwordRequiredSwitch,
     netSsidChange, netPassChange, netTypeSwitch, netIpChange, netMaskChange, netGwChange, netDns1Change, netDns2Change,
@@ -641,16 +664,16 @@ export const {
     BME280TempCorrChange, BME280HumCorrChange, BME280PresCorrChange, BMP180TempCorrChange, BMP180PresCorrChange,
     SHT21TempCorrChange, SHT21HumCorrChange, DHT22TempCorrChange, DHT22HumCorrChange, DS18B20TempCorrChange,
     ESP32TempCorrChange, MAX44009LightCorrChange, BH1750LightCorrChange, analogCorrChange,
-    wSensTempChange, wSensHumChange, wSensPresChange, wSensLightChange, wSensCO2Change,
+    wSensTempChange, wSensHumChange, wSensPresChange, wSensWindSpeedChange, wSensWindDirChange, wSensLightChange, wSensCO2Change,
     wSensHighVoltChange, wSensCurrentChange, wSensPowerChange, wSensEnergyChange, wSensFreqChange,
     wSensBatKChange, wSensBatTypeChange, wSensExpireChange, wSensChannelChange,
     weatherAppIdChange, weatherCityChange, weatherCityIdChange, weatherLatChange, 
     weatherLonChange, weatherProwiderChange, weatherCitySearchChange,
     weatherCorrTemp, weatherCorrHum, weatherCorrPres,
     clockFormatChange, clockNtpChange, clockUtcChange, clockDlstChange, clockNtpPeriodChange,
-    displayTypeChange, displayModelChange, displayOrderChange, displayBrightMinChange, displayBrightMaxChange,
-    displayBrightMethodChange, displayBrightDayChange, displayBrightNightChange, displayLightSensorChange, 
-    displaySensitivityChange, displayDayTimeChange, displayNightTimeChange, displayAutoOffChange,
+    displayTypeChange, displayCntLedsChange, displaySLedChange, displayModelChange, displayOrderChange, displayBrightMinChange, 
+    displayBrightMaxChange, displayBrightMethodChange, displayBrightDayChange, displayBrightNightChange, 
+    displayLightSensorChange, displaySensitivityChange, displayDayTimeChange, displayNightTimeChange, displayAutoOffChange,
     displayNightOffNeedChange, displayNightOffFromChange, displayNightOffToChange, displayAnimationTypeChange, 
     displayAnimationSpeedChange, displayAnimationPointsChange, displayTimeslotPeriodChange, 
     displayTimeslotSensorChange, displayTimeslotDataChange, displayTimeslotThingChange, displayTimeslotWsensorNumChange, 
@@ -662,7 +685,9 @@ export const {
     displaySourceTempInThingChange, displaySourceHumInSensChange, displaySourceHumInWsensNumChange, 
     displaySourceHumInThingChange, displaySourceVoltSensChange, displaySourceVoltWsensNumChange, 
     displaySourceVoltVoltChange, displaySourceVoltThingChange, displaySourceBatSensChange, displaySourceBatWsensNumChange, 
-    displaySourceBatThingChange, displaySourceDescrChange, displaySourceSequenceDurChange, displaySourceSequenceTempChange, 
+    displaySourceBatThingChange, displaySourceDescrChange, displaySourceSequenceDurChange, displaySourceSequenceTempChange,
+    displaySourceWindSpeedSensChange, displaySourceWindSpeedWsensNumChange, displaySourceWindSpeedThingChange, 
+    displaySourceWindDirSensChange, displaySourceWindDirWsensNumChange, displaySourceWindDirThingChange, 
     displaySourceSequenceWsensTempChange, displaySourceSequenceThngTempChange, displaySourceSequenceNameChange, 
     displaySourceSequenceHumChange, displaySourceSequenceThngHumChange, displaySourceSequenceWsensHumChange,
     displaySourceVoltThingTypeChange, 

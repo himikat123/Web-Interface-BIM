@@ -6,14 +6,16 @@ import NumberInput from "../../atoms/numberInput";
 import TimeInput from "../../atoms/timeInput";
 import Button from "../../atoms/button";
 import Toggle from "../../atoms/toggle";
-import { iConfig } from "../../redux/configTypes";
-import { iDisplay } from "../../interfaces";
+import type { iConfig } from "../../redux/configTypes";
+import type { iData } from "../../redux/dataTypes";
+import type { iDisplay } from "../../interfaces";
 import { display1ValidChange } from "../../redux/slices/valid";
 import * as cf from "../../redux/slices/config";
 
 export default function CardDisplayAutoOff(props: iDisplay) {
     const dispatch = useDispatch();
     const config = useSelector((state: iConfig) => state.config);
+    const data = useSelector((state: iData) => state.data);
 
     return <>
         {(config.display.type ? (config.display.type[props.num] > 0) : 0) ? <Card content={<>
@@ -34,6 +36,10 @@ export default function CardDisplayAutoOff(props: iDisplay) {
                     onClick={() => fetch(`${hostUrl()}/esp/dispToggle?num=${props.num}&code=${localStorage.getItem('code') || '0'}`)}
                 />
             </div>
+            {(data.dispState && !data.dispState[props.num]) 
+                ? <div className="text-center text-red-500">{i18n.t('display.singular') + ' ' + i18n.t('isOff')}</div> 
+                : ''
+            }
 
             <hr className="mt-4 mb-12 border-menu_light dark:border-menu_dark" />
 
@@ -46,17 +52,17 @@ export default function CardDisplayAutoOff(props: iDisplay) {
             />
 
             <div className="mt-4">
-                <TimeInput value={('0' + String(config.display.nightOff ? config.display.nightOff.from[props.num] : 0)).slice(-2) + ':00'} 
-                    step={3600}
+                <TimeInput value={config.display.nightOff ? config.display.nightOff.from[props.num] : "00:00"} 
+                    step={60}
                     label={i18n.t('from')} 
-                    onChange={val => dispatch(cf.displayNightOffFromChange({num: props.num, val: Number(val.split(':')[0])}))} 
+                    onChange={val => dispatch(cf.displayNightOffFromChange({num: props.num, val: val}))} 
                 />
             </div>
             <div className="mt-4">
-                <TimeInput value={('0' + String(config.display.nightOff ? config.display.nightOff.to[props.num] : 0)).slice(-2) + ':00'} 
-                    step={3600}
+                <TimeInput value={config.display.nightOff ? config.display.nightOff.to[props.num] : '00:00'} 
+                    step={60}
                     label={i18n.t('to')} 
-                    onChange={val => dispatch(cf.displayNightOffToChange({num: props.num, val: Number(val.split(':')[0])}))} 
+                    onChange={val => dispatch(cf.displayNightOffToChange({num: props.num, val: val}))} 
                 />
             </div>
         </>} /> : <Card className="invisible lg:visible" content={<></>} />}

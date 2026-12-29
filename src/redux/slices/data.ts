@@ -1,13 +1,18 @@
 import { createSlice } from '@reduxjs/toolkit';
 import device from '../../device';
 
+const createHistoryMatrix = () => 
+    Array.from({ length: 8 }, (_, index) => 
+        Array(24).fill(index === 7 ? 0 : -40400)
+    );
+
 export const dataSlice = createSlice({
     name: 'data',
     initialState: {
         dataState: 'default',
+        wsConnected: true,
         updateData: true,
         dataFetching: false,
-
         state: "",
         fw: "",
         ...(device() === 'WeatherMonitorBIM32'
@@ -20,6 +25,8 @@ export const dataSlice = createSlice({
         ),
         runtime: "",
         time: 0,
+        cyd: 0,
+        dispState: [1, 1],
         network: {
             ssid: "",
             ch: 0,
@@ -73,6 +80,17 @@ export const dataSlice = createSlice({
         analog: {
             volt: -1
         },
+        ...(device() === 'WeatherMonitorBIM'
+            ? {
+                battery: {
+                    adc: -1,
+                    volt: -1,
+                    percent: -1,
+                    level: -1
+                }
+            }
+            : {}
+        ),
         ...(device() === 'WeatherMonitorBIM32'
             ? {
                 wsensor: {
@@ -88,6 +106,16 @@ export const dataSlice = createSlice({
                     pres: {
                         data: [4040, 4040],
                         name: ['', '']
+                    },
+                    wind: {
+                        speed: {
+                            data: [-1, -1],
+                            name: ['', '']
+                        },
+                        dir: {
+                            data: [-1, -1],
+                            name: ['', '']
+                        }
                     },
                     light: {
                         data: [-1, -1],
@@ -139,11 +167,26 @@ export const dataSlice = createSlice({
                 tMin: [404, 404, 404, 404],
                 wind: [-1, -1, -1, -1],
                 icon: [-1, -1, -1, -1]
-            }
+            },
+            ...(device() === 'WeatherMonitorBIM32'
+                ? {
+                    hourly: {
+                        date: [-1, -1, -1, -1],
+                        icon: [-1, -1, -1, -1],
+                        temp: [4040, 4040, 4040, 4040],
+                        pres: [4040, 4040, 4040, 4040],
+                        windSpeed: [-1, -1, -1, -1],
+                        windDir: [-1, -1, -1, -1],
+                        prec: [4040, 4040, 4040, 4040]
+                    }
+                }
+                : {}
+            )
         },
         thing: {
             time: 0,
-            data: [-40400, -40400, -40400, -40400, -40400, -40400, -40400, -40400]
+            data: Array(8).fill(-40400),
+            ...(device() === 'WeatherMonitorBIM32' && { history: createHistoryMatrix() })
         },
         fs: { 
             total: -1,
@@ -153,6 +196,7 @@ export const dataSlice = createSlice({
     },
     reducers: {
         dataStateChange: (state, action) => { state.dataState = action.payload },
+        wsConnectedChange: (state, action) => { state.wsConnected = action.payload },
         setDataState: (state, action) => { Object.assign(state, action.payload) },
         updateDataChange: (state, action) => { state.updateData = action.payload },
         dataFetchingChange: (state, action) => { state.dataFetching = action.payload }
@@ -161,6 +205,7 @@ export const dataSlice = createSlice({
 
 export const { 
     dataStateChange,
+    wsConnectedChange,
     setDataState,
     updateDataChange,
     dataFetchingChange,

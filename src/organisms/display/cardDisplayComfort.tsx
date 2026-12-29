@@ -4,14 +4,14 @@ import device from "../../device";
 import Card from "../../atoms/card";
 import SelectSwitch from "../../atoms/selectSwitch";
 import Comfort from "../../atoms/comfort";
-import { iConfig } from "../../redux/configTypes";
+import type { iConfig } from "../../redux/configTypes";
 import * as cf from "../../redux/slices/config";
 
 export default function CardDisplayComfort() {
     const dispatch = useDispatch();
     const config = useSelector((state: iConfig) => state.config);
     const names = config.display.source.sequence 
-        ? config.display.source.sequence.name.filter(name => name !== '').join(', ') 
+        ? config.display.source.sequence.name.filter((name: string) => name !== '').join(', ') 
         : '';
     
     const comforts = [];

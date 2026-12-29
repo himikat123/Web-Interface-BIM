@@ -1,134 +1,50 @@
-export interface iData {
-    data: {
-        dataState: string,
-        updateData: boolean,
-        dataFetching: boolean,
-        logged: string,
-        fw: string,
-        esp32?: {
-            temp: number
-        },
-        runtime: number,
+import type { 
+    iSensorAdata, iSensorLdata, iSensorTdata, iSensorTPdata, 
+    iSensorTHdata, iSensorTHPdata, iSensorTHPIdata 
+} from './dataTypes/sensors';
+import type { iSensorWeatherData } from './dataTypes/weather';
+import type { iSensorWsensData } from './dataTypes/wsensor';
+import type { iNetwork } from './dataTypes/network';
+import type { iBattery } from './dataTypes/battery';
+
+export interface iDat {
+    dataState: string,
+    wsConnected: boolean,
+    updateData: boolean,
+    dataFetching: boolean,
+    logged: string,
+    fw: string,
+    esp32?: iSensorTdata,
+    runtime: number,
+    time: number,
+    cyd?: number,
+    dispState?: number[],
+    network: iNetwork,
+    ssids: [ [string, number] ],
+    bme680?: iSensorTHPIdata,
+    bme280: iSensorTHPdata,
+    bmp180: iSensorTPdata,
+    sht21: iSensorTHdata,
+    dht22: iSensorTHdata,
+    ds18b20: iSensorTdata,
+    max44009: iSensorLdata,
+    bh1750: iSensorLdata,
+    analog: iSensorAdata,
+    wsensor?: iSensorWsensData,
+    weather: iSensorWeatherData,
+    battery?: iBattery,
+    thing: {
         time: number,
-        network: {
-            ssid: string,
-            ch: number,
-            sig: string,
-            mac: string,
-            ip: string,
-            mask: string,
-            gw: string,
-            dns1: string,
-            dns2: string
-        },    
-        ssids: [ [string, number] ],
-        bme680?: {
-            temp: number,
-            hum: number,
-            pres: number,
-            iaq: number,
-            iaqAccr: number
-        },
-        bme280: {
-            temp: number,
-            hum: number,
-            pres: number
-        },
-        bmp180: {
-            temp: number,
-            pres: number
-        },
-        sht21: {
-            temp: number,
-            hum: number
-        },
-        dht22: {
-            temp: number,
-            hum: number
-        },
-        ds18b20: {
-            temp: number
-        },
-        max44009: {
-            light: number
-        },
-        bh1750: {
-            light: number
-        },
-        analog: {
-            volt: number
-        },
-        wsensor?: {
-            time: [number, number],
-            temp: {
-                data: number[][],
-                name: string[][]
-            },
-            hum: {
-                data: number[],
-                name: string[]
-            },
-            pres: {
-                data: number[],
-                name: string[]
-            },
-            light: {
-                data: number[],
-                name: string[]
-            },
-            co2: {
-                data: number[],
-                name: string[]
-            },
-            voltage: {
-                data: number[],
-                name: string[]
-            },
-            current: {
-                data: number[],
-                name: string[]
-            },
-            power: {
-                data: number[],
-                name: string[]
-            },
-            energy: {
-                data: number[],
-                name: string[]
-            },
-            freq: {
-                data: number[],
-                name: string[]
-            },
-            bat: number[]
-        },
-        weather: {
-            icon: number,
-            isDay: number,
-            temp: number,
-            hum: number,
-            pres: number,
-            wind: {
-                speed: number,
-                dir: number
-            },
-            descript: string,
-            time: number,
-            daily: {
-                tMax: [number],
-                tMin: [number],
-                wind: [number],
-                icon: [number],
-            }
-        },
-        thing: {
-            time: number,
-            data: number[]
-        },
-        fs: { 
-            total: number,
-            free: number,
-            list: string
-        }
-    }
+        data: number[],
+        history?: number[][]
+    },
+    fs: { 
+        total: number,
+        free: number,
+        list: string
+    },
+}
+
+export interface iData {
+    data: iDat
 }

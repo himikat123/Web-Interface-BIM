@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from 'react-redux';
+import i18n from './i18n/main';
 import Loading from './pages/loading';
 import NoConfig from './pages/noConfig';
 import NoData from './pages/noData';
@@ -15,6 +16,7 @@ import Clock from './pages/clock';
 import Alarm from './pages/alarm';
 import Display1 from './pages/display1';
 import Display2 from './pages/display2';
+import Sleep from './pages/sleep';
 import Sound from './pages/sound';
 import Comfort from './pages/comfort';
 import History from './pages/history';
@@ -30,23 +32,20 @@ import Username from './pages/username';
 import Password from './pages/password';
 import Login from './pages/login';
 import hostUrl from './atoms/hostUrl';
-import { iConfig } from './redux/configTypes';
-import { iAlarms } from './redux/alarmTypes';
-import { iData } from './redux/dataTypes';
+import type { iConfig } from './redux/configTypes';
+import type { iAlarms } from './redux/alarmTypes';
+import type { iData } from './redux/dataTypes';
 import { updateDataChange } from './redux/slices/data';
 import configFetch from './configFetch';
 import dataFetch from './dataFetch';
-import { historyFetch } from './historyFetch';
-import { hourlyFetch } from './hourlyFetch';
-import { iHistory } from './redux/historyTypes';
-import { iHourly } from './redux/hourlyTypes';
-import moment from 'moment';
 
 function App() {
     const dispatch = useDispatch();
-    const configState = useSelector((stateConfig: iConfig) => stateConfig.config.configState);
+    const config = useSelector((conf: iConfig) => conf.config);
+    const configState = config.configState;
     const alarmsState = useSelector((stateAlarm: iAlarms) => stateAlarm.alarm.alarmState);
-    const dataState = useSelector((stateData: iData) => stateData.data.dataState);
+    const data = useSelector((dat: iData) => dat.data);
+    const dataState = data.dataState;
     const dataFetching = useSelector((stateData: iData) => stateData.data.dataFetching);
     const updateData = useSelector((stateData: iData) => stateData.data.updateData);
     const ipAddress = useSelector((stateData: iData) => stateData.data.network.ip);
@@ -57,8 +56,6 @@ function App() {
     const location = useLocation();
     const path = location.pathname;
     const navigate = useNavigate();
-    const history = useSelector((state: iHistory) => state.history);
-    const hourly = useSelector((state: iHourly) => state.hourly);
     const apMode = window.location.origin.toString().includes('192.168.4.1');
 
     useEffect(() => {
@@ -77,34 +74,25 @@ function App() {
     
     useEffect(() => {
         let dataFetchInterval: NodeJS.Timeout;
+        const prod = dataState !== 'DEMO' && window.location.port !== "3000";
 
         async function fetchData() {
             const nav = await dataFetch(path);
             if(nav) navigate(nav);
-
-            if(moment().unix() - history.updated > 600) historyFetch(apMode);
-            if(moment().unix() - hourly.updated > 600) hourlyFetch(apMode);
         }
 
         if(configState === 'ok' && alarmsState === 'ok') {
-            dataFetchInterval = setInterval(() => {
+            if(!prod) dataFetchInterval = setInterval(() => {
                 dispatch(updateDataChange(true));
-            }, 5000);
+            }, 1000);
 
-            if(updateData && !dataFetching) {
-                if(path !== '/default') {
-                    if(path === '/filesystem') {
-                        if(!stopDataFetching) fetchData();
-                    }
-                    else fetchData();
-                }
-            }
+            if(updateData && !dataFetching) fetchData();
         }
 
         return () => clearInterval(dataFetchInterval);
     }, [
-        configState, alarmsState, dispatch, dataFetching, updateData, path, 
-        navigate, stopDataFetching, history.updated, hourly.updated, apMode
+        configState, alarmsState, dispatch, dataFetching, updateData, path, navigate, 
+        stopDataFetching, apMode, dataState
     ]);
 
     useEffect(() => {
@@ -112,42 +100,53 @@ function App() {
     }, [dispatch]);
 
     return (
-        <div className={"bg-page_light dark:bg-page_dark text-text_light dark:text-text_dark min-h-screen"}>
+        <div className={"bg-page_light dark:bg-page_dark text-text_light dark:text-text_dark min-h-dvh"}>
             {configState === 'error' ? <NoConfig /> :
                 dataState === 'error' ? <NoData /> :
             (configState === 'default' || dataState === 'default') && <Loading />}
-            
-            {configState === 'ok' && dataState === 'ok' && <Routes>
-                <Route path={'/'}               element={ <Status /> } />
-                <Route path={'/connect'}        element={ <Connect /> } />
-                <Route path={'/accesspoint'}    element={ <AccessPoint /> } />
-                <Route path={'/sensors'}        element={ <Sensors /> } />
-                <Route path={'/wsensors'}       element={ <WSensors /> } />
-                <Route path={'/weather'}        element={ <Weather /> } />
-                <Route path={'/clock'}          element={ <Clock /> } />
-                <Route path={'/alarm'}          element={ <Alarm /> } />
-                <Route path={'/display'}        element={ <Display1 /> } />
-                <Route path={'/display1'}       element={ <Display1 /> } />
-                <Route path={'/display2'}       element={ <Display2 /> } />
-                <Route path={'/sound'}          element={ <Sound /> } />
-                <Route path={'/comfort'}        element={ <Comfort /> } />
-                <Route path={'/history'}        element={ <History /> } />
-                <Route path={'/receive'}        element={ <ReceiveThingspeak /> } />
-                <Route path={'/sendthingspeak'} element={ <SendThingspeak /> } />
-                <Route path={'/sendnarodmon'}   element={ <SendNarodmon /> } />
-                <Route path={'/sendmqtt'}       element={ <SendMqtt /> } />
-                <Route path={'/language'}       element={ <Language /> } />
-                <Route path={'/backup'}         element={ <Backup /> } />
-                <Route path={'/default'}        element={ <Default /> } /> 
-                <Route path={'/username'}       element={ <Username /> } />
-                <Route path={'/userpass'}       element={ <Password /> } />
-                <Route path={'/login'}          element={ <Login />} />
-                <Route path={'/*'}              element={ <PageNotFound /> } />
-                <Route path={'/filesystem'}     element={ <Filesystem
-                    dataFetching={dataFetching} 
-                    stopDataFetching={val => setStopDataFetching(val)} 
-                /> } />
-            </Routes>}
+
+            {configState === 'ok' && dataState === 'ok' && <>
+                <Routes>
+                    <Route path={'/'}               element={ <Status /> } />
+                    <Route path={'/connect'}        element={ <Connect /> } />
+                    <Route path={'/accesspoint'}    element={ <AccessPoint /> } />
+                    <Route path={'/sensors'}        element={ <Sensors /> } />
+                    <Route path={'/wsensors'}       element={ <WSensors /> } />
+                    <Route path={'/weather'}        element={ <Weather /> } />
+                    <Route path={'/clock'}          element={ <Clock /> } />
+                    <Route path={'/alarm'}          element={ <Alarm /> } />
+                    <Route path={'/display'}        element={ <Display1 /> } />
+                    <Route path={'/display1'}       element={ <Display1 /> } />
+                    <Route path={'/display2'}       element={ <Display2 /> } />
+                    <Route path={'/sleep'}          element={ <Sleep /> } />
+                    <Route path={'/sound'}          element={ <Sound /> } />
+                    <Route path={'/comfort'}        element={ <Comfort /> } />
+                    <Route path={'/history'}        element={ <History /> } />
+                    <Route path={'/receive'}        element={ <ReceiveThingspeak /> } />
+                    <Route path={'/sendthingspeak'} element={ <SendThingspeak /> } />
+                    <Route path={'/sendnarodmon'}   element={ <SendNarodmon /> } />
+                    <Route path={'/sendmqtt'}       element={ <SendMqtt /> } />
+                    <Route path={'/language'}       element={ <Language /> } />
+                    <Route path={'/backup'}         element={ <Backup /> } />
+                    <Route path={'/default'}        element={ <Default /> } /> 
+                    <Route path={'/username'}       element={ <Username /> } />
+                    <Route path={'/userpass'}       element={ <Password /> } />
+                    <Route path={'/login'}          element={ <Login />} />
+                    <Route path={'/*'}              element={ <PageNotFound /> } />
+                    <Route path={'/filesystem'}     element={ <Filesystem
+                        dataFetching={dataFetching} 
+                        stopDataFetching={val => setStopDataFetching(val)} 
+                    /> } />
+                </Routes>
+
+                {!data.wsConnected && <>
+                    <div className="fixed bottom-4 left-4 px-4 py-2 border-2 border-red-500 rounded-md bg-red-100">
+                        <span className="animate-pulse text-red-500">
+                            {i18n.t('networkError')}
+                        </span>
+                    </div>
+                </>}
+            </>}
         </div>
     );
 }

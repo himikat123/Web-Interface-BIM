@@ -1,86 +1,155 @@
 import React from "react";
-import RangeInput from "./rangeInput";
 import i18n from "../i18n/main";
+import RangeInput from "./rangeInput";
 import Indication from "./indication";
+import { windDirStr } from "./indications/windDirStr";
 import * as vl from "./validateValues";
+import { hPaToMM } from "./indications/hPaMM";
 
-export default function sensorCorrection(color: boolean, dataType: string, val: number, lblType: string | React.ReactNode, lblData: number, onChange: any, min: number, max: number, step: number, hide?: boolean, lblName?: string) {
-    const countSymbolsAfterComma = () => ((step.toString().includes('.')) ? (step.toString().split('.').pop()?.length) : (0));
+export default function sensorCorrection(
+    color: boolean, dataType: string, corr: number, 
+    lblType: string | React.ReactNode, lblData: number, 
+    onChange: any, localPres: number, hide?: boolean, lblName?: string
+) {
+    let min = 0;
+    let max = 1;
+    let step = 0.1;
+    const countSymbolsAfterComma = () => (
+        step.toString().includes('.') 
+            ? step.toString().split('.').pop()?.length
+            : 0
+    );
 
     const round = () => {
-        return (Math.round((lblData + val) * (1 / step)) / (1 / step)).toFixed(countSymbolsAfterComma());
+        return (Math.round((lblData + corr) * (1 / step)) / (1 / step)).toFixed(countSymbolsAfterComma());
+    }
+
+    const toMM = () => {
+        return (hPaToMM(Math.round(lblData * (1 / step)) / (1 / step)) + corr).toFixed(countSymbolsAfterComma());
+    }
+
+    const windDir = () => {
+        const wdir = ((lblData + corr) % 360 + 360) % 360;
+        return `${windDirStr(wdir)} ${Math.round(wdir)}`;
     }
 
     let units: string = '';
-    let labels: string[] = ['', ''];
+    let val: string = '';
+
     switch(dataType) {
         case 't': // Temperature
             units = "°C";
-            labels[0] = (vl.validateTemperature(lblData) ? round() : "--");
+            val = (vl.validateTemperature(lblData) ? round() : "--");
+            min = -20;
+            max = 20;
+            step = 0.1;
             break;
         case 'h': // Humidity
             units = "%";
-            labels[0] = (vl.validateHumidity(lblData) ? round() : "--");
+            val = (vl.validateHumidity(lblData) ? round() : "--");
+            min = -20;
+            max = 20;
+            step = 0.1;
             break;
         case 'p': // Pressure
-            units = i18n.t('units.hpa');
-            labels[0] = (vl.validatePressure(lblData) ? round() : "--");
-            labels[1] = (vl.validatePressure(lblData) ? ` (~${(Math.round((lblData + val) * 7.5) / 10).toFixed(1)}${i18n.t('units.mm')})` : '');
+            units = localPres ? i18n.t('units.hpa') : i18n.t('units.mm');
+            val = (vl.validatePressureHPA(lblData) ? (localPres ? round() : toMM()) : "--");
+            min = -50;
+            max = 50;
+            step = 0.1;
+            break;
+        case 'ws': // Wind speed
+            units = i18n.t('units.mps');
+            val = (vl.validateWindSpeed(lblData) ? round() : "--");
+            min = -10;
+            max = 10;
+            step = 0.1;
+            break;
+        case 'wd': // Wind direction
+            units = '°';
+            val = (vl.validateWindDirection(lblData) ? windDir() : "--");
+            min = -180;
+            max = 180;
+            step = 1;
             break;
         case 'l': // Ambient light
             units = i18n.t('units.lux');
-            labels[0] = (vl.validateLight(lblData) ? round() : "--");
+            val = (vl.validateLight(lblData) ? round() : "--");
+            min = -20;
+            max = 20;
+            step = 0.1;
             break;
-
         case 'v': // Voltage
             units = i18n.t('units.v');
-            labels[0] = (vl.validateAnalogVoltage(lblData) ? round() : "--");
+            val = (vl.validateAnalogVoltage(lblData) ? round() : "--");
+            min = -10;
+            max = 10;
+            step = 0.01;
             break;
-
         case 'i': // Index for Air Quality
             units = '';
-            labels[0] = (vl.validateIaq(lblData) ? round() : "--");
+            val = (vl.validateIaq(lblData) ? round() : "--");
+            min = -20;
+            max = 20;
+            step = 0.1;
             break;
-
         case 'co2': // CO2
             units = 'ppm';
-            labels[0] = (vl.validateCO2(lblData) ? round() : "--");
+            val = (vl.validateCO2(lblData) ? round() : "--");
+            min = -100;
+            max = 100;
+            step = 0.1;
             break;
-
         case 'hv': // High voltage
             units = i18n.t('units.v');
-            labels[0] = (vl.validateHighVoltage(lblData) ? round() : "--");
+            val = (vl.validateHighVoltage(lblData) ? round() : "--");
+            min = -50;
+            max = 50;
+            step = 0.1;
             break;
-
         case 'cr': // Current
             units = i18n.t('units.a');
-            labels[0] = (vl.validateCurrent(lblData) ? round() : "--");
+            val = (vl.validateCurrent(lblData) ? round() : "--");
+            min = -10;
+            max = 10;
+            step = 0.001;
             break;
-
         case 'pw': // Power
             units = i18n.t('units.w');
-            labels[0] = (vl.validatePower(lblData) ? round() : "--");
+            val = (vl.validatePower(lblData) ? round() : "--");
+            min = -100;
+            max = 100;
+            step = 0.1;
             break;
-
         case 'eg': // Energy
             units = i18n.t('units.wh');
-            labels[0] = (vl.validateEnergy(lblData) ? round() : "--");
+            val = (vl.validateEnergy(lblData) ? round() : "--");
+            min = -100;
+            max = 100;
+            step = 0.1;
             break;
-
         case 'fr': // Frequency
             units = i18n.t('units.hz');
-            labels[0] = (vl.validateFrequency(lblData) ? round() : "--");
+            val = (vl.validateFrequency(lblData) ? round() : "--");
+            min = -10;
+            max = 10;
+            step = 0.1;
             break;
-
         default: ; break;
     }
 
-    return <RangeInput value={val}
+    return <RangeInput value={corr}
         label={
-            <div className="mt-8">
+            <div className="mt-4 sm:mt-8">
                 {lblType}: 
                 <Indication error={color} 
-                    value={labels[0] + units + labels[1] + (lblName ? labels[0] !== '--' ? (', ' + lblName) : '' : '')} 
+                    value={val + units + (
+                        lblName 
+                            ? (val !== '--' 
+                                ? (', ' + lblName) 
+                                : '') 
+                            : ''
+                    )} 
                 />
             </div>} 
         min={min}
@@ -88,8 +157,14 @@ export default function sensorCorrection(color: boolean, dataType: string, val: 
         limitMin={min}
         limitMax={max}
         step={step}
-        indication={(val > 0 ? ("+" + val.toFixed(countSymbolsAfterComma())) : val.toFixed(countSymbolsAfterComma())) + units}
+        indication={
+            (corr > 0 
+                ? ("+" + corr.toFixed(countSymbolsAfterComma())) 
+                : corr.toFixed(countSymbolsAfterComma())
+            ) + units
+        }
         onChange={onChange}
-        className={hide && labels[0] === '--' ? 'hide' : ''}
+        onRelese={() => {}}
+        className={hide && (val === '--') ? 'hide' : ''}
     />
 }

@@ -24,8 +24,8 @@ export default function temp(temp: number, dispLength: string) {
         valid ? (tmp < 0 ? minus : tmp > 9 ? th : space) : minus,
         valid ? (tmp < 0 ? tmp < -9 ? th : tl : tl) : minus,
         valid ? (tmp < 0 ? tmp < -9 ? tl : degree : degree) : degree,
-        valid ? (tmp <-9 ? degree : c) : c,
-        valid ? (tmp <-9 ? c : space) : space,
+        valid ? (tmp < -9 ? degree : c) : c,
+        valid ? (tmp < -9 ? c : space) : space,
         space, space
     ];
     const disp8Img = [
@@ -33,8 +33,8 @@ export default function temp(temp: number, dispLength: string) {
         valid ? (tmp < 0 ? minus : tmp > 9 ? th : space) : minus,
         valid ? (tmp < 0 ? tmp < -9 ? th : tl : tl) : minus,
         valid ? (tmp < 0 ? tmp < -9 ? tl : degree : degree) : degree,
-        valid ? (tmp <-9 ? degree : c) : c,
-        valid ? (tmp <-9 ? c : space) : space,
+        valid ? (tmp < -9 ? degree : c) : c,
+        valid ? (tmp < -9 ? c : space) : space,
         space
     ];
 

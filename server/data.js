@@ -1,6 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const createArray = (length, callback) => Array.from({ length }, callback);
+
 const random = (min, max) => { 
     max *= 1000000;
     min *= 1000000;
@@ -30,15 +32,26 @@ const filelist = () => {
     return list;
 }
 
-const mainIcons = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const mainIcons = [1, 1, 2, 4, 9, 10, 11, 13, 50];
+
+const randomRow = (min, max) => 
+    Array.from({ length: 24 }, () => random(min, max));
+
+const startTimestamp = Math.floor(Date.now() / 1000) - (23 * 3600);
 
 const data = (cookieCode) => {
     const dt = new Date();
     const date = Math.floor(dt / 1000) - dt.getTimezoneOffset() * 60;
+    
+    const utcHours = dt.getUTCHours();
+    const targetHours = utcHours - (utcHours % 3);
+    dt.setUTCHours(targetHours /*0*/, 0, 0, 0);
+    const baseDateSec = Math.floor(dt.getTime() / 1000);
+
     const codeFile = path.join(__dirname, '..', 'public', 'code.txt');
     const code = fs.readFileSync(codeFile, 'utf8');
 
-    obj = {
+    const obj = {
         state: cookieCode === code ? "OK" : "LOGIN",
         fw: "v300.4",
         esp32: {
@@ -46,6 +59,8 @@ const data = (cookieCode) => {
         },
         runtime: Math.round(random(3, 3000)),
         time: date,
+        //cyd: 1,
+        dispState: [1, 1],
         network: {
             ssid: "budulai",
             ch: 14,
@@ -89,7 +104,7 @@ const data = (cookieCode) => {
         },
         sht21: {
             temp: random(-200, -100), // obviously incorrect values
-            hum: random(100, 200)
+            hum: random(101, 200)
         },
         dht22: {
             temp: random(20, 25), // obviously correct values
@@ -133,15 +148,25 @@ const data = (cookieCode) => {
                 name: ["BME280", "SHT21"]
             },
             pres: {
-                data: [random(800, 1000), random(800, 1000)],
+                data: [random(900, 1000), random(900, 1000)],
                 name: ["BME280", "BMP180"]
+            },
+            wind: {
+                speed: {
+                    data: [random(0, 10), -1],
+                    name: ['RS485', 'RS485']
+                },
+                dir: {
+                    data: [random(0, 359), -1],
+                    name: ['RS485', 'RS485']
+                }
             },
             light: {
                 data: [random(1, 20), random(12000, 12500)],
                 name: ["MAX44009", "BH1750"]
             },
             co2: {
-                data: [random(400, 450), random(450, 470)],
+                data: [random(4000, 9900), random(450, 470)],
                 name: ["Senseair S8", "Senseair S8"]
             },
             voltage: {
@@ -167,27 +192,55 @@ const data = (cookieCode) => {
             bat: [random(700, 850), random(750, 800)]
         },
         weather: {
-            icon: mainIcons[Math.round(random(0, 9))],
+            icon: mainIcons[Math.round(random(0, 8))],
             isDay: Math.round(random(0, 1)),
             temp: random(-30, 30),
             hum: random(90, 100),
-            pres: random(800, 850),
+            pres: random(950, 1060),
             wind: {
-                speed: random(1, 7),
+                speed: random(1, 17),
                 dir: random(0, 360)
             },
             descript: "Regen rain дождь deszcz дощ",
             time: Math.floor(date - random(600, 660)), // 10 - 11 minutes ago
             daily: {
-                tMax: [random(-25, 25), random(-25, 25), random(-25, 25), random(-25, 25)],
-                tMin: [random(-25, 25), random(-25, 25), random(-25, 25), random(-25, 25)],
-                wind: [random(0, 15), random(0, 15), random(0, 15), random(0, 15)],
-                icon: [mainIcons[Math.round(random(0, 9))], mainIcons[Math.round(random(0, 9))], mainIcons[Math.round(random(0, 9))], mainIcons[Math.round(random(0, 9))]],
+                tMax: createArray(5, () => random(-25, 25)),
+                tMin: createArray(5, () => random(-25, 25)),
+                wind: createArray(5, () => random(0, 15)),
+                icon: createArray(5, () => mainIcons[Math.round(random(0, 8))]),
+            },
+            hourly: {
+                date: createArray(40 /*16*/, (_, i) => baseDateSec + (i * 10800)),
+                icon: createArray(40 /*16*/, () => mainIcons[Math.round(random(0, 8))]),
+                temp: createArray(40 /*16*/, () => random(-25, 25)),
+                pres: createArray(40 /*16*/, () => random(950, 1060)),
+                windSpeed: createArray(40 /*16*/, () => random(1, 17)),
+                windDir: createArray(40 /*16*/, () => random(0, 360)),
+                prec: createArray(40 /*16*/, () => Math.round(random(0, 100)) / 10)
             }
         },
         thing: {
             time: Math.floor(date - random(600, 660)), // 10 - 11 minutes ago
-            data: [random(-5, -4), random(56, 59), random(800, 1100), Math.round(random(2, 4)), -40400.0, random(99, 102), random(1359, 1362), random(-12, -10)]
+            data: [
+                random(-5, -4), 
+                random(56, 59), 
+                random(870, 1085), 
+                Math.round(random(2, 4)), 
+                -40400.0, 
+                random(99, 102), 
+                random(1359, 1362), 
+                random(-12, -10)
+            ],
+            history: [
+                randomRow(-25, 40),
+                randomRow(0, 100),
+                randomRow(870, 1085),
+                randomRow(-25, 40),
+                randomRow(0, 100),
+                randomRow(20, 200),
+                randomRow(300, 8000),
+                Array.from({ length: 24 }, (_, i) => startTimestamp + (i * 3600))
+            ]
         },
         fs: { 
             total: 2056988,

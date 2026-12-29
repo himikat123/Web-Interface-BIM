@@ -1,58 +1,63 @@
 import i18n from "../../i18n/main";
-import { useSelector } from 'react-redux';
-import { iConfig } from "../../redux/configTypes";
-import { iData } from "../../redux/dataTypes";
 import * as vl from "../validateValues";
 
-export const voltage = (adc: number, k: number) => adc / (300.0 - k);
+export const batVoltage = (adc: number, k: number) => adc / (300.0 - k);
 
-export const percentage = (type: number, adc: number, k: number) => {
+export const batPercent = (type: number, adc: number, k: number) => {
     const umin = 3.75;
     const umax = type === 0 ? 4.5 : 3.9;
-    let percent = (voltage(adc, k) - umin) * 100.0 / (umax - umin); 
+    let percent = (batVoltage(adc, k) - umin) * 100.0 / (umax - umin); 
     if(percent < 0) percent = 0;
     if(percent > 100) percent = 100;
     return percent;
 }
 
-export const BatVoltage = (num: number) => {
-    const config = useSelector((state: iConfig) => state.config);
-    const data = useSelector((state: iData) => state.data);
-
-    if(vl.WsensorDataRelevance(num)) {
-        if(vl.validateBatteryADC(data.wsensor?.bat[num] ?? 0))
-            return `(${voltage(data.wsensor?.bat[num] ?? 0, (config.wsensor?.bat.k[num] ?? 0)).toFixed(2)} ${i18n.t('units.v')})`;
-        else return '(--)';
-    }
-    else return `(${i18n.t('dataExpired')})`;
+export const batLevel = (prc: number) => {
+    let level = Math.round(prc / 25);
+    if(level < 1) level = 1;
+    if(level > 4) level = 4;
+    return level;
 }
 
-export const BatPercent = (num: number) => {
-    const config = useSelector((state: iConfig) => state.config);
-    const data = useSelector((state: iData) => state.data);
-
-    if(vl.WsensorDataRelevance(num)) {
-        if(vl.validateBatteryADC(data.wsensor?.bat[num] ?? 0)) {
-            return `(${percentage(config.wsensor?.bat.type[num] ?? 0, data.wsensor?.bat[num] ?? 0, config.wsensor?.bat.k[num] ?? 0).toFixed(2)}%)`;
-        }
-        else return '(--)';
+export const batVoltageStr = (adc: number, k: number) => {
+    if(vl.validateBatteryADC(adc)) {
+        return (Math.round((batVoltage(adc, k)) * 1000) / 1000).toFixed(3) + i18n.t('units.v');
     }
-    else return `(${i18n.t('dataExpired')})`;
+    return '--';
 }
 
-export const BatLevel = (num: number) => {
-    const config = useSelector((state: iConfig) => state.config);
-    const data = useSelector((state: iData) => state.data);
-    
-    if(vl.WsensorDataRelevance(num)) {
-        if(vl.validateBatteryADC(data.wsensor?.bat[num] ?? 0)) {
-            const percent = percentage(config.wsensor?.bat.type[num] ?? 0, data.wsensor?.bat[num] ?? 0, config.wsensor?.bat.k[num] ?? 0);
-            let level = Math.round(percent / 25);
-            if(level < 1) level = 1;
-            if(level > 4) level = 4;
-            return `(${level.toFixed()} ${i18n.t(`units.bar.${level === 1 ? 'singular' : 'plural'}`)})`;
-        }
-        else return '(--)';
+export const batPercentStr = (adc: number, k: number) => {
+    if(vl.validateBatteryADC(adc)) {
+        return Math.round(batPercent(1, adc, k)) + "%";
     }
-    else return `(${i18n.t('dataExpired')})`;
+    return '--';
+}
+
+export const batLevelStr = (adc: number, k: number) => {
+    if(vl.validateBatteryADC(adc)) {
+        const level = batLevel(batPercent(1, adc, k));
+        return `${level.toFixed()} ${i18n.t(`units.bar.${level === 1 ? 'singular' : 'plural'}`)}`;
+    }
+    return '--';
+}
+
+export const batVoltageWsensor = (num: number, adc: number, k: number) => {
+    if(vl.WsensorDataRelevance(num)) {
+        return `(${batVoltageStr(adc, k)})`;
+    }
+    return `(${i18n.t('dataExpired')})`;
+}
+
+export const batPercentWsensor = (num: number, adc: number, k: number) => {
+    if(vl.WsensorDataRelevance(num)) {
+        return `(${batPercentStr(adc, k)})`;
+    }
+    return `(${i18n.t('dataExpired')})`;
+}
+
+export const batLevelWsensor = (num: number, adc: number, type: number, k: number) => {
+    if(vl.WsensorDataRelevance(num)) {
+        return `(${batLevelStr(adc, k)})`;
+    }
+    return `(${i18n.t('dataExpired')})`;
 }

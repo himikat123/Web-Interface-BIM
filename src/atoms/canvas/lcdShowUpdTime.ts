@@ -1,17 +1,20 @@
-import store from '../../redux/store';
 import moment from "moment";
 import device from '../../device';
 import { printText, drawScaledImage } from "./primitives";
 import * as symbols from "../img/symbols";
+import * as D from '../constants/displayTypes';
+import type { iConf } from '../../redux/configTypes';
+import type { iDat } from '../../redux/dataTypes';
 
-export default function lcdShowUpdTime(ctx: CanvasRenderingContext2D, 
-    prevTime: number | undefined, color: string, bgColor: string
+export default function lcdShowUpdTime(
+    ctx: CanvasRenderingContext2D, dispModel: number, prevTime: number | undefined, 
+    color: string, bgColor: string, config: iConf, data: iDat
 ): number {
-    const time = store.getState().data.weather.time;
-    const ip = store.getState().data.network.ip;
+    const time = data.weather.time;
+    const ip = data.network.ip;
     const numIP = (!/^\d+\.\d+\.\d+\.\d+$/.test(ip)) ? 0 : Number(ip.split('.').map(Number).join(''));
     let hourFormat;
-    switch(store.getState().config.clock.format) {
+    switch(config?.clock.format) {
         case 0: hourFormat = 'h'; break;
         case 1: hourFormat = 'hh'; break;
         case 2: hourFormat = 'H'; break;
@@ -19,23 +22,24 @@ export default function lcdShowUpdTime(ctx: CanvasRenderingContext2D,
     }
 
     if((device() === 'WeatherMonitorBIM32') ? (time !== prevTime) : (numIP !== prevTime)) {
-        const model = store.getState().config.display.model[0];
-        const dispModel = (model === 0 || model === 1) ? 0 : 1;
         const upd = time > 0
-            ? moment.unix(time).utc().format((dispModel && device() === 'WeatherMonitorBIM32') 
-                ? `DD.MM.YYYY ${hourFormat}:mm` 
-                : `DD.MM.YYYY ${hourFormat}:mm:ss`)
+            ? moment.unix(time).utc().format((dispModel <= D.NX4827K043 && device() === 'WeatherMonitorBIM32') 
+                ? `DD.MM.YYYY ${hourFormat}:mm:ss` 
+                : `DD.MM.YYYY ${hourFormat}:mm`)
             : '';
-        const x = dispModel ? (device() === 'WeatherMonitorBIM32' ? 140 : 173) : 188;
-        const c = dispModel ? (device() === 'WeatherMonitorBIM32' ? 270 : 303) : 320;
 
         if(device() === 'WeatherMonitorBIM32') {
-            printText(ctx, x, 146, 146, 16, upd, 14, 'right', color, bgColor);
-            const w = ctx.measureText(upd).width;
-            if(w) drawScaledImage(ctx, symbols.upd(), c - w, 146, 12, 12);
+            let x = 255, y = 200, w = 180, h = 18, f = 16, c = 420; // NX4832K(T)035
+            switch(dispModel) {
+                case D.NX4827K043: x = 252; y = 162; w = 180; h = 18; f = 14; c = 418; break;
+                case D.ILI9341: x = 140; y = 146; w = 146; h = 16; f = 14; c = 270; break;
+            }
+            printText(ctx, x, y, w, h, upd, f, 'right', color, bgColor);
+            const wd = ctx.measureText(upd).width;
+            if(wd) drawScaledImage(ctx, symbols.upd(), c - wd, y, 12, 12);
         }
-        else {
-            printText(ctx, x, 146, 146, 16, ip, 14, 'right', color, bgColor);
+        else if(device() === 'WeatherMonitorBIM') {
+            printText(ctx, 173, 146, 146, 16, ip, 14, 'right', color, bgColor);
         }
     }
 

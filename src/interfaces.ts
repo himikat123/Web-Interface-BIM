@@ -9,12 +9,15 @@ export interface iMenuItem {
     title: string,
     mobile: boolean,
     icon: React.ReactNode,
+    submenuOpen?(state: boolean): void,
     children?: React.ReactNode | undefined
 }
 
 export interface iMenuItems {
     current: string,
-    mobile: boolean
+    mobile: boolean,
+    submenuOpen?(state: boolean): void,
+    menuScrollDown?(): void
 }
 
 export interface iMenuUserItem {
@@ -166,7 +169,8 @@ export interface iRangeInput {
     step: number,
     limitMin: number,
     limitMax: number,
-    onChange(val: number): any,
+    onChange(val: number): void,
+    onRelese(): void,
     className?: string
 }
 
@@ -322,6 +326,9 @@ export interface iWsensIndications {
     temp: Array<string>,
     hum: string,
     pres: string,
+    windSpeed: string,
+    windDir: string,
+    windDirStr: string,
     volt: string,
     light: string,
     hiVoltage: string,
@@ -329,7 +336,9 @@ export interface iWsensIndications {
     power: string,
     energy: string,
     frequency: string,
-    co2: string
+    co2: string,
+    ahum: string,
+    dp: string
 }
 
 export interface iCardThingSend {

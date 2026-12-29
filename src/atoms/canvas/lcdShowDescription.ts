@@ -1,24 +1,30 @@
-import store from '../../redux/store';
 import { printText, printScrollText } from "./primitives";
+import * as D from '../constants/displayTypes';
+import type { iDat } from '../../redux/dataTypes';
 
-export default function lcdShowDescription(ctx: CanvasRenderingContext2D, 
+export default function lcdShowDescription(
+    ctx: CanvasRenderingContext2D, dispModel: number, 
     prevDescript: string | undefined, shift: number | undefined, 
-    color: string, bgColor: string
+    color: string, bgColor: string, data: iDat
 ): [string, number] {
-    const description = store.getState().data.weather.descript;
-    const model = store.getState().config.display.model[0];
-    const dispModel = (model === 0 || model === 1) ? 0 : 1;
-    ctx.font = '21px Ubuntu';
-    const l = ctx.measureText(description).width ?? 0;
-    const x = dispModel ? 0 : 82;
-    const w = dispModel ? 319 : 279;
+    const NEXTION = (dispModel === D.NX4832K035 || dispModel === D.NX4832T035 || dispModel === D.NX4827K043);
+    const description = data.weather.descript;
 
-    if(l > w && dispModel === 0) {
-        shift = printScrollText(ctx, x, 84, w, 20, l, shift ?? 0, description, 21, color, bgColor);
+    let x = 97, y = 110, w = 383, h = 32, f = 32; // NX4832K(T)035
+    switch(dispModel) {
+        case D.NX4827K043: x = 97; y = 93; w = 383; h = 22; f = 20; break;
+        case D.ILI9341: x = 0; y = 84; w = 319; h = 20; f = 21; break;
+    }
+
+    ctx.font = `${f}px Ubuntu`;
+    const l = ctx.measureText(description).width ?? 0;
+
+    if(l > w && NEXTION) {
+        shift = printScrollText(ctx, x, y, w, h, l, shift ?? 0, description, f, color, bgColor);
     }
     else if(description !== prevDescript) {
-        const font = dispModel ? l > w ? 14 : 21 : 21;
-        printText(ctx, x, 84, w, 20, description, font, 'center', color, bgColor);
+        if(dispModel === D.ILI9341 && l > 319) f = 14;
+        printText(ctx, x, y, w, h, description, f, 'center', color, bgColor, true);
     }
 
     return [

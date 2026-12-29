@@ -43,6 +43,7 @@ const data = (cookieCode) => {
         fw: "v300.4",
         runtime: Math.round(random(3, 3000)),
         time: date,
+        adc: random(600, 700),
         network: {
             ssid: "budulai",
             ch: 14,
@@ -69,9 +70,9 @@ const data = (cookieCode) => {
         ],
         
         bme280: {
-            temp: random(450, 500), // obviously incorrect values
-            hum: random(900, 1000),
-            pres: random(8000, 8500)
+            temp: random(45, 45), // obviously correct values
+            hum: random(90, 100),
+            pres: random(1000, 1000)
         },
         bmp180: {
             temp: random(300, 400), // obviously incorrect values
@@ -80,10 +81,6 @@ const data = (cookieCode) => {
         sht21: {
             temp: random(-200, -100), // obviously incorrect values
             hum: random(100, 200)
-        },
-        dht22: {
-            temp: random(20, 25), // obviously correct values
-            hum: random(40, 50)
         },
         ds18b20: {
             temp: random(150, 200) // obviously incorrect values
@@ -97,12 +94,18 @@ const data = (cookieCode) => {
         analog: {
             volt: random(0, 2)
         },
+        battery: {
+            adc: 678,
+            volt: 3.89,
+            percent: 87,
+            level: 3
+        },
         weather: {
             icon: mainIcons[Math.round(random(0, 9))],
             isDay: Math.round(random(0, 1)),
             temp: random(-30, 30),
             hum: random(90, 100),
-            pres: random(800, 850),
+            pres: random(950, 950),
             wind: {
                 speed: random(1, 7),
                 dir: random(0, 360)

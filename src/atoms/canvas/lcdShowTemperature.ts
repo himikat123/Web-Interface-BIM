@@ -1,55 +1,55 @@
-import store from '../../redux/store';
 import { printText, drawScaledImage, fillRect } from "./primitives";
 import { temp_minus, temp_plus } from "../img/symbols";
 import { validateTemperature } from "../validateValues";
 import lcdGetTempIn from "../lcdGetData/lcdGetTempIn";
 import { lcdGetTempOut } from "../lcdGetData/lcdGetTemp";
+import * as D from "../constants/displayTypes";
+import type { iConf } from '../../redux/configTypes';
+import type { iDat } from "../../redux/dataTypes";
 
-function showTemperature(ctx: CanvasRenderingContext2D, temp: number, 
-    x: number, y: number, color: string, bgColor: string
+function showTemperature(
+    ctx: CanvasRenderingContext2D, temp: number, x: number, y: number, 
+    w: number, h: number, f: number, color: string, bgColor: string
 ) {
-    const model = store.getState().config.display.model[0];
-    const dispModel = (model === 0 || model === 1) ? 0 : 1;
-    const w = dispModel ? 70 : 88;
-    const h = dispModel ? 27 : 29;
-    const font = dispModel ? 29 : 32;
+    const t = Math.round(temp);
+    const units = '°C';
     fillRect(ctx, x, y - 1, w, h, bgColor);
-    printText(ctx, x, y, w, 26, validateTemperature(temp) ? `${temp}°C` : '--°C', font, 'center', color, bgColor);
+    printText(ctx, x, y, w, 26, validateTemperature(temp) ? `${t}${units}` : `--${units}`, f, 'center', color, bgColor);
 }
 
-export function lcdShowTemperatureInside(ctx: CanvasRenderingContext2D, 
-    prevTemp: number | undefined, sequence: number | undefined, color: string, bgColor: string
+export function lcdShowTemperatureInside(
+    ctx: CanvasRenderingContext2D, dispModel: number, prevTemp: number | undefined, 
+    sequence: number | undefined, color: string, bgColor: string, config: iConf, data: iDat
 ): number {
-    const temp = lcdGetTempIn(sequence ?? 0);
+    const temp = lcdGetTempIn(sequence ?? 0, config, data);
 
     if(temp !== prevTemp) {
-        const model = store.getState().config.display.model[0];
-        const dispModel = (model === 0 || model === 1) ? 0 : 1;
-        const x = dispModel ? 173 : 186;
-        const y = dispModel ? 53 : 51;
-        showTemperature(ctx, temp, x, y, color, bgColor);
+        let x = 258, y = 68, w = 101, h = 38, f = 42; // NX4832K(T)035
+        switch(dispModel) {
+            case D.NX4827K043: x = 252; y = 57; w = 101; h = 34; f = 34; break;
+            case D.ILI9341: x = 173; y = 53; w = 70; h = 26; f = 29; break;
+        }
+        showTemperature(ctx, temp, x, y, w, h, f, color, bgColor);
     }
     return temp;
 }
 
-export function lcdShowTemperatureOutside(ctx: CanvasRenderingContext2D, 
-    prevTemp: number | undefined, color: string, bgColor: string
+export function lcdShowTemperatureOutside(
+    ctx: CanvasRenderingContext2D, dispModel: number, prevTemp: number | undefined, 
+    color: string, bgColor: string, config: iConf, data: iDat
 ): number {
-    const temp = lcdGetTempOut();
+    const temp = lcdGetTempOut(config, data);
 
     if(temp !== prevTemp) {
-        const model = store.getState().config.display.model[0];
-        const dispModel = (model === 0 || model === 1) ? 0 : 1;
-        const xi = dispModel ? 62 : 72;
-        const yi = dispModel ? 104 : 101;
-        const xt = dispModel ? 71 : 78;
-        const yt = dispModel ? 113 : 110;
-        const w = dispModel ? 9 : 10;
-        const h = dispModel ? 33 : 38;
-        let icon = temp_plus();
-        if(temp < 0) icon = temp_minus();
-        drawScaledImage(ctx, icon, xi, yi, w, h);
-        showTemperature(ctx, temp, xt, yt, color, bgColor);
+        let x = 112, y = 154, w = 107, h = 44, f = 42, xi = 99, yi = 140, wi = 13, hi = 48; // NX4832K(T)035
+        switch(dispModel) {
+            case D.NX4827K043: x = 106; y = 124; w = 106; h = 34; f = 34; xi = 84; yi = 112; wi = 13; hi = 40; break;
+            case D.ILI9341: x = 71; y = 113; w = 70; h = 26; f = 29; xi = 61; yi = 104; wi = 9; hi = 33; break;
+        }
+
+        let icon = (temp < 0 ? temp_minus() : temp_plus());
+        drawScaledImage(ctx, icon, xi, yi, wi, hi);
+        showTemperature(ctx, temp, x, y, w, h, f, color, bgColor);
     }
     return temp;
 }
