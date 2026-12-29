@@ -2,25 +2,25 @@
     "v": "BIM_6.0",
     "comfort": {
         "temp": {
-            "source": 0,
+            "source": 9,
             "wsensNum": 0,
             "sens": 0,
             "thing": 0,
-            "min": [23, 0],
-            "max": [27, 0],
+            "min": [23, 1],
+            "max": [27, 1],
             "sound": 0
         },
         "hum": {
-            "source": 0,
+            "source": 7,
             "wsensNum": 0,
             "thing": 0,
-            "min": [30, 0],
-            "max": [60, 0],
-            "sound": 0
+            "min": [30, 1],
+            "max": [60, 1],
+            "sound": 1
         },
         "iaq": {
-            "source": 0,
-            "sound": 0
+            "source": 1,
+            "sound": 1
         },
         "co2": {
             "source": 0,
@@ -30,7 +30,7 @@
     },
     "network": {
         "ssid": ["", "", ""],
-        "pass": ["", "", ""],
+        "pass": [ "", "", ""],
         "ip": "",
         "mask": "",
         "gw": "",
@@ -71,8 +71,8 @@
         "ntp_period": 15
     },
     "display": {
-        "type": [0, 0],
-        "model": [0, 0],
+        "type": [1, 2],
+        "model": [0, 3],
         "cntLeds": [0, 0],
         "sLed": [0, 0],
         "order": [
@@ -85,8 +85,8 @@
         "autoOff": [0, 0],
         "nightOff": {
             "need": [0, 0],
-            "from": ["23:00", "23:00"],
-            "to": ["07:00", "07:00"]
+            "from": ["23", "23"],
+            "to": ["7", "7"]
         },
         "brightness": {
             "day": [100, 100],
@@ -97,7 +97,7 @@
         "lightSensor": [0, 0],
         "sensitivity": [50, 50],
         "animation": {
-            "type": [0, 0],
+            "type": [0, 7],
             "speed": [10, 10],
             "points": [0, 0]
         },
@@ -119,29 +119,29 @@
                 "thing": 0
             },
             "tempIn": {
-                "sens": 1,
+                "sens": 10,
                 "wsensNum": 0,
                 "temp": 0,
                 "thing": 0
             },
             "humIn": {
-                "sens": 1,
+                "sens": 8,
                 "wsensNum": 0,
                 "thing": 0
             },
             "volt": {
-                "sens": 14,
+                "sens": 3,
                 "wsensNum": 0,
                 "volt": 0,
                 "thing": 0,
                 "thingType": 0
             },
             "bat": {
-                "sens": 0,
+                "sens": 1,
                 "wsensNum": 0,
                 "thing": 0
             },
-            "descr": 0,
+            "descr": 1,
             "wind": {
                 "speed": {
                     "sens": 1,
@@ -166,18 +166,18 @@
             }
         },
         "timeSlot": {
-            "period": [[2, 2], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
-            "sensor": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
-            "data": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+            "period": [[2, 4], [0, 2], [0, 2], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+            "sensor": [[0, 0], [0, 11], [0, 11], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+            "data": [[0, 1], [0, 0], [0, 1], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
             "thing": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
             "wsensor": {
                 "num": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
-                "type": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0],[0, 0]]
+                "type": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
             },
             "color": [
                 ["#ffffff", "#ffffff"],
-                ["#ffffff", "#ffffff"],
-                ["#ffffff", "#ffffff"],
+                ["#ffffff", "#fbff00"],
+                ["#ffffff", "#00eeff"],
                 ["#ffffff", "#ffffff"],
                 ["#ffffff", "#ffffff"],
                 ["#ffffff", "#ffffff"],
