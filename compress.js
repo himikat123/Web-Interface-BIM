@@ -2,44 +2,39 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const indexFile = path.join(__dirname, 'build', 'index.html');
-const html = String(fs.readFileSync(indexFile));
+const buildDir = path.join(__dirname, 'build');
+const indexFile = path.join(buildDir, 'index.html');
+const html = fs.readFileSync(indexFile, 'utf8');
 
-const scriptRegex = /<script defer.+?<\/script>/g;
-const script = html.match(scriptRegex)[0];
-const scriptSrcRegex = /src="(.+)"/;
-const scriptSrc = script.match(scriptSrcRegex)[1];
-const jsOutputFilePath = path.join(__dirname, 'build/static/js', scriptSrc.split('/')[3] + '.gz');
-const jsGzip = zlib.createGzip();
-const jsFile = path.join(__dirname, 'build', scriptSrc);
-const jsInputStream = fs.createReadStream(jsFile);
-const jsOutputStream = fs.createWriteStream(jsOutputFilePath);
-jsInputStream.pipe(jsGzip).pipe(jsOutputStream);
+const script = html.match(/<script defer.+?<\/script>/)[0];
+const scriptSrc = script.match(/src="(.+?)"/)[1];
+const jsFile = path.join(buildDir, scriptSrc);
+const jsOutputFilePath = jsFile + '.gz';
 
-const cssRegex = /<link href="(.+)" rel/;
-const cssSrc = html.match(cssRegex)[1];
-const cssOutputFilePath = path.join(__dirname, 'build/static/css', cssSrc.split('/')[3] + '.gz');
-const cssGzip = zlib.createGzip();
-const cssFile = path.join(__dirname, 'build', cssSrc);
-const cssInputStream = fs.createReadStream(cssFile);
-const cssOutputStream = fs.createWriteStream(cssOutputFilePath);
-cssInputStream.pipe(cssGzip).pipe(cssOutputStream);
+fs.writeFileSync(jsOutputFilePath, zlib.gzipSync(fs.readFileSync(jsFile), { level: 9 }));
+fs.rmSync(jsFile, { force: true });
+fs.rmSync(jsFile + '.map', { force: true });
+fs.rmSync(jsFile + '.LICENSE.txt', { force: true });
+
+const cssSrc = html.match(/<link href="(.+?)" rel/)[1];
+const cssFile = path.join(buildDir, cssSrc);
+const cssOutputFilePath = cssFile + '.gz';
+
+fs.writeFileSync(cssOutputFilePath, zlib.gzipSync(fs.readFileSync(cssFile), { level: 9 }));
+fs.rmSync(cssFile, { force: true });
+fs.rmSync(cssFile + '.map', { force: true });
 
 let modifiedData = html;
-const scriptRegex2 = /<script defer="defer" src="(\/static\/js\/main[^"]*)"><\/script>/;
-modifiedData = modifiedData.replace(scriptRegex2, '');
-const linkRegex = /<link href="(\/static\/css\/main[^"]*)" rel="stylesheet">/;
-modifiedData = modifiedData.replace(linkRegex, '');
+modifiedData = modifiedData.replace(/<script defer="defer" src="(\/static\/js\/main[^"]*)"><\/script>/, '');
+modifiedData = modifiedData.replace(/<link href="(\/static\/css\/main[^"]*)" rel="stylesheet">/, '');
 modifiedData = modifiedData.replace('styles.css', cssSrc);
 modifiedData = modifiedData.replace('script.js', scriptSrc);
 
-fs.writeFile(indexFile, modifiedData, 'utf8', (err) => {
-    if(err) console.error('Error writing the file:', err);
-});
-const gzip = zlib.createGzip();
-const input = fs.createReadStream(indexFile);
-const output = fs.createWriteStream(`${indexFile}.gz`);
-input.pipe(gzip).pipe(output);
+fs.writeFileSync(indexFile, modifiedData, 'utf8');
+fs.writeFileSync(`${indexFile}.gz`, zlib.gzipSync(modifiedData, { level: 9 }));
+fs.rmSync(indexFile, { force: true });
 
+fs.rmSync(path.join(buildDir, 'static', 'media'), { recursive: true, force: true });
+fs.rmSync(path.join(buildDir, 'asset-manifest.json'), { force: true });
 
-console.log('done');
+console.log('Done!');
