@@ -1,14 +1,13 @@
 {
   "files": {
-    "main.css": "/Web-Interface-BIM/static/css/main.8105c969.css",
-    "main.js": "/Web-Interface-BIM/static/js/main.25c0c6b5.js",
+    "main.css": "/Web-Interface-BIM/static/css/main.e7db3a4c.css",
+    "main.js": "/Web-Interface-BIM/static/js/main.04913149.js",
     "static/media/rubick.svg": "/Web-Interface-BIM/static/media/rubick.bc9d9412f67cecfd57d84fbb42eb5641.svg",
     "index.html": "/Web-Interface-BIM/index.html",
     "static/media/json.svg": "/Web-Interface-BIM/static/media/json.ab6efa70cb8a437f96833227482b942c.svg",
     "static/media/html.svg": "/Web-Interface-BIM/static/media/html.6e2474fa1e834cc8b6cae4dd598619d7.svg",
     "static/media/folder.svg": "/Web-Interface-BIM/static/media/folder.82645a7f7c0620fa3fa159f2fd50939e.svg",
     "static/media/spinner.svg": "/Web-Interface-BIM/static/media/spinner.2429ddb280e8b8356ecd76d48b2dd5a8.svg",
-    "static/media/flagES.svg": "/Web-Interface-BIM/static/media/flagES.8fa8471a22ecbd5bc36c9b4872c250d3.svg",
     "static/media/flagEN.svg": "/Web-Interface-BIM/static/media/flagEN.9a0b4c64ba89a2f06738c610f23e9897.svg",
     "static/media/image.svg": "/Web-Interface-BIM/static/media/image.4ee9ce72f8b2a1b8fd72556831751d32.svg",
     "static/media/flagRU.svg": "/Web-Interface-BIM/static/media/flagRU.a8ef381d59374d1050df713b2b986e7f.svg",
@@ -17,11 +16,11 @@
     "static/media/flagPL.svg": "/Web-Interface-BIM/static/media/flagPL.cf2f19775c9ac7955112a045c7ab5131.svg",
     "static/media/flagDE.svg": "/Web-Interface-BIM/static/media/flagDE.cd47bcd78cbfeb5af5009cf968b26d1f.svg",
     "static/media/arrowWind.svg": "/Web-Interface-BIM/static/media/arrowWind.2f120518f228095a9adda3ce92580185.svg",
-    "main.8105c969.css.map": "/Web-Interface-BIM/static/css/main.8105c969.css.map",
-    "main.25c0c6b5.js.map": "/Web-Interface-BIM/static/js/main.25c0c6b5.js.map"
+    "main.e7db3a4c.css.map": "/Web-Interface-BIM/static/css/main.e7db3a4c.css.map",
+    "main.04913149.js.map": "/Web-Interface-BIM/static/js/main.04913149.js.map"
   },
   "entrypoints": [
-    "static/css/main.8105c969.css",
-    "static/js/main.25c0c6b5.js"
+    "static/css/main.e7db3a4c.css",
+    "static/js/main.04913149.js"
   ]
 }
