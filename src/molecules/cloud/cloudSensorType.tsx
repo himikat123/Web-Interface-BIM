@@ -91,11 +91,14 @@ export default function CloudSensorType(props: iCloudSensorType) {
     sensors.push([`${l} (${bh1750indications})`]);
     if(device() === 'WeatherMonitorBIM') {
         sensors.push([`${r} (${esp32indications.runtime})`]);
-        sensors.push([
-            `${bv} (${bat.batVoltageStr(data.battery?.adc ?? 0, config.batK ?? 0)})`, 
-            `${bp} (${bat.batPercentStr(data.battery?.adc ?? 0, config.batK ?? 0)})`, 
-            `${bl} (${bat.batLevelStr(data.battery?.adc ?? -1, config.batK ?? 0)})`
-        ]);
+        if(config.sleep ?? 0 > 0) {
+            sensors.push([
+                `${bv} (${bat.batVoltageStr(data.battery?.adc ?? 0, config.batK ?? 0)})`, 
+                `${bp} (${bat.batPercentStr(data.battery?.adc ?? 0, config.batK ?? 0)})`, 
+                `${bl} (${bat.batLevelStr(data.battery?.adc ?? -1, config.batK ?? 0)})`
+            ]);
+        }
+        else sensors.push([`${a} (${analogIndications})`]);
     }
     if(device() === 'WeatherMonitorBIM32') {
         sensors.push([`${a} (${analogIndications})`]);

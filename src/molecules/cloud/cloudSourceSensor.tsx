@@ -1,9 +1,13 @@
+import { useSelector } from "react-redux";
 import i18n from "../../i18n/main";
 import device from "../../device";
 import SelectSwitch from "../../atoms/selectSwitch";
+import type { iConfig } from "../../redux/configTypes";
 import { iCloudSensor } from "../../interfaces";
 
+
 export default function CloudSourceSensor(props: iCloudSensor) {
+    const config = useSelector((state: iConfig) => state.config);
     const sensors = [];
     sensors.push('--');
     sensors.push(i18n.t('forecast'));
@@ -17,7 +21,7 @@ export default function CloudSourceSensor(props: iCloudSensor) {
     sensors.push('BH1750');
     if(device() === 'WeatherMonitorBIM') {
         sensors.push('ESP8266');
-        sensors.push(i18n.t('battery'));
+        sensors.push(i18n.t(config.sleep ?? 0 > 0 ? 'battery' : 'analogInput'));
     }
     if(device() === 'WeatherMonitorBIM32') {
         sensors.push(i18n.t('analogInput'));
