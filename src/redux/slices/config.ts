@@ -1,395 +1,416 @@
 import device from '../../device';
 import { createSlice } from '@reduxjs/toolkit';
+import { iConf } from '../configTypes';
+const initialState: iConf = {
+    configState: 'default',
+    v: "",
+    comfort: {
+        temp: {
+            source: 0,
+            thing: 0,
+            ...(device() === 'WeatherMonitorBIM' 
+                ? { 
+                    min: 0,
+                    max: 0
+                } 
+                : {
+                    min: [0, 0],
+                    max: [0, 0],
+                    wsensNum: 0,
+                    sens: 0,
+                    sound: 0
+                }
+            )
+        },
+        hum: {
+            source: 0,
+            thing: 0,
+            ...(device() === 'WeatherMonitorBIM' 
+                ? {
+                    min: 0,
+                    max: 0
+                }
+                : {
+                    min: [0, 0],
+                    max: [0, 0],
+                    wsensNum: 0,
+                    sound: 0
+                } 
+            )
+        },
+        ...(device() === 'WeatherMonitorBIM'
+            ? {} 
+            : {
+                iaq: {
+                    source: 0,
+                    sound: 0
+                },
+                co2: {
+                    source: 0,
+                    wsensNum: 0,
+                    sound: 0
+                }
+            }
+        ),
+    },
+    network: {
+        ssid: ["", "", ""],
+        pass: ["", "", ""],
+        ip: "",
+        mask: "",
+        gw: "",
+        dns1: "",
+        dns2: "",
+        type: 0
+    },
+    accessPoint: {
+        ssid: "",
+        pass: "",
+        chnl: 0,
+        ip: "",
+        mask: ""
+    },
+    weather: {
+        appid: ["", ""],
+        city: "",
+        cityid: 0,
+        lat: 0,
+        lon: 0,
+        provider: 0,
+        citysearch: 0,
+        corr: {
+            t: 0,
+            h: 0,
+            p: 0
+        }
+    },
+    lang: "en",
+    ...(device() === 'WeatherMonitorBIM'
+        ? {
+            sleep: 0,
+            batK: 0
+        }
+        : {}
+    ),
+    units: {
+        pres: 0
+    },
+    clock: {
+        format: 0,
+        ntp: "",
+        utc: 0,
+        dlst: 0,
+        ntp_period: 0
+    },
+    display: {
+        ...(device() === 'WeatherMonitorBIM32'
+            ? {
+                type: [0, 0],
+                cntLeds: [0, 0],
+                sLed: [0, 0],
+                order: [[1, 2, 3, 4, 5, 6, 7, 8], [1, 2, 3, 4, 5, 6, 7, 8]],
+                autoOff: [0, 0],
+                nightOff: {
+                    need: [0, 0],
+                    from: ["00:00", "00:00"],
+                    to: ["00:00", "00:00"]
+                },
+                animation: {
+                    type: [0, 0],
+                    speed: [0, 0],
+                    points: [0, 0]
+                },
+                timeSlot: {
+                    period: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+                    sensor: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+                    data: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+                    thing: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+                    wsensor: {
+                        num: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+                        type: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+                    },
+                    color: [["", ""], ["", ""], ["", ""], ["", ""], ["", ""], ["", ""], ["", ""], ["", ""]]
+                }
+            }
+            : {}
+        ),
+        model: [0, 0],
+        ...(device() === 'WeatherMonitorBIM' ? { dayTime: "" } : { dayTime: ["", ""] }),
+        ...(device() === 'WeatherMonitorBIM' ? { nightTime: "" } : { nightTime: ["", ""] }),
+        ...(device() === 'WeatherMonitorBIM' ? { brightMethod: 0 } : { brightMethod: [0, 0] }),
+        ...(device() === 'WeatherMonitorBIM'
+            ? { 
+                brightness: {
+                    day: 0,
+                    night: 0
+                }
+            }
+            : { 
+                brightness: {
+                    day: [0, 0],
+                    night: [0, 0],
+                    min: [0, 0],
+                    max: [0, 0]
+                }
+            }
+        ),
+        ...(device() === 'WeatherMonitorBIM' ? { lightSensor: 0 } : { lightSensor: [0, 0] }),
+        ...(device() === 'WeatherMonitorBIM' ? { sensitivity: 0 } : { sensitivity: [0, 0] }),
+        source: {
+            tempOut: {
+                sens: 0,
+                ...(device() === 'WeatherMonitorBIM32' ? { wsensNum: 0 } : {}),
+                ...(device() === 'WeatherMonitorBIM32' ? { temp: 0 } : {}),
+                thing: 0
+            },
+            humOut: {
+                sens: 0,
+                ...(device() === 'WeatherMonitorBIM32' ? { wsensNum: 0 } : {}),
+                thing: 0
+            },
+            presOut: {
+                sens: 0,
+                ...(device() === 'WeatherMonitorBIM32' ? { wsensNum: 0 } : {}),
+                thing: 0
+            },
+            tempIn: {
+                sens: 0,
+                ...(device() === 'WeatherMonitorBIM32' ? { wsensNum: 0 } : {}),
+                ...(device() === 'WeatherMonitorBIM32' ? { temp: 0 } : {}),
+                thing: 0
+            },
+            humIn: {
+                sens: 0,
+                ...(device() === 'WeatherMonitorBIM32' ? { wsensNum: 0 } : {}),
+                thing: 0
+            },
+            volt: {
+                sens: 0,
+                ...(device() === 'WeatherMonitorBIM32' ? { wsensNum: 0 } : {}),
+                ...(device() === 'WeatherMonitorBIM32' ? { volt: 0 } : {}),
+                thing: 0,
+                thingType: 0
+            },
+            bat: {
+                sens: 0,
+                ...(device() === 'WeatherMonitorBIM32' ? { wsensNum: 0 } : {}),
+                thing: 0
+            },
+            descr: 0,
+            ...(device() === 'WeatherMonitorBIM32' 
+                ? {
+                    wind: {
+                        speed: {
+                            sens: 1,
+                            wsensNum: 0,
+                            thing: 0
+                        },
+                        dir: {
+                            sens: 1,
+                            wsensNum: 0,
+                            thing: 0
+                        }
+                    }, 
+                    sequence: {
+                        name: ["", "", "", ""],
+                        temp: [0, 0, 0, 0],
+                        thngtemp: [0, 0, 0, 0],
+                        wsenstemp: [[0, 0], [0, 0], [0, 0], [0, 0]],
+                        hum: [0, 0, 0, 0],
+                        thnghum: [0, 0, 0, 0],
+                        wsenshum: [0, 0, 0, 0],
+                        dur: 5
+                    } 
+                } 
+                : {}
+            )
+        }
+    },
+    ...(device() === 'WeatherMonitorBIM32'
+        ? {
+            sound: {
+                vol: 0,
+                eq: 0,
+                hourly: 0,
+                hour: {
+                    from: "",
+                    to: ""
+                }
+            }
+        }
+        :{}
+    ),
+    sensors: {
+        ...(device() === 'WeatherMonitorBIM32'
+            ? {
+                bme680: {
+                    t: 0,
+                    h: 0,
+                    p: 0,
+                    i: 0
+                },
+                dht22: {
+                    t: 0,
+                    h: 0
+                },
+            }
+            : {}
+        ),
+        bme280: {
+            t: 0,
+            h: 0,
+            p: 0
+        },
+        bmp180: {
+            t: 0,
+            p: 0
+        },
+        sht21: {
+            t: 0,
+            h: 0
+        },
+        ds18b20: {
+            t: 0
+        },
+        ...(device() === 'WeatherMonitorBIM32'
+            ? {
+                esp32: {
+                    t: 0
+                }
+            }
+            : {}
+        ),
+        max44009: {
+            l: 0
+        },
+        bh1750: {
+            l: 0
+        },
+        analog: {
+            v: 0
+        }
+    },
+    ...(device() === 'WeatherMonitorBIM32'
+        ? {
+            wsensor: {
+                temp: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]],
+                hum: [0, 0],
+                pres: [0, 0],
+                wind: {
+                    speed: [0, 0],
+                    dir: [0, 0]
+                },
+                light: [0, 0],
+                co2: [0, 0],
+                volt: [0, 0],
+                curr: [0, 0],
+                pow: [0, 0],
+                enrg: [0, 0],
+                freq: [0, 0],
+                bat: {
+                    k: [0, 0],
+                    type: [0, 0]
+                },
+                expire: [0, 0],
+                channel: 0
+            }
+        }
+        : {}
+    ),
+    thingspeakSend: {
+        period: 0,
+        channelID: "",
+        wrkey: "",
+        rdkey: "",
+        fields: [0, 0, 0, 0, 0, 0, 0, 0],
+        types: [0, 0, 0, 0, 0, 0, 0, 0],
+        ...(device() === 'WeatherMonitorBIM32'
+            ? {
+                wsensors: [0, 0, 0, 0, 0, 0, 0, 0],
+                wtypes: [0, 0, 0, 0, 0, 0, 0, 0]
+            }
+            : {}
+        )
+    },
+    thingspeakReceive: {
+        ...(device() === 'WeatherMonitorBIM32'
+            ? {
+                period: [0, 0],
+                channelID: ["", ""],
+                rdkey: ["", ""],
+                expire: 20,
+                name: ["Thingspeak1", "Thingspeak2"],
+                fields: {
+                    name: [
+                        ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"],
+                        ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"]
+                    ],
+                    units: [
+                        ["°C", "°C", "°C", "°C", "°C", "°C", "°C", "°C"],
+                        ["°C", "°C", "°C", "°C", "°C", "°C", "°C", "°C"]
+                    ]
+                }
+            }
+            : {
+                period: 0,
+                channelID: "",
+                rdkey: "",
+                expire: 20
+            }
+        )
+    },
+    narodmonSend: {
+        period: 0,
+        lat: "",
+        lon: "",
+        name: "",
+        sensors: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        types: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        metrics: ["", "", "", "", "", "", "", "", "", "", "", ""],
+        ...(device() === 'WeatherMonitorBIM32'
+            ? {
+                wsensors: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                wtypes: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            }
+            : {}
+        )
+    },
+    ...(device() === 'WeatherMonitorBIM32'
+        ? {
+            mqttSend: {
+                period: 0,
+                broker: "",
+                port: 1883,
+                user: "",
+                pass: "",
+                sensors: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                types: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                wsensors: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                wtypes: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                topics: ["", "", "", "", "", "", "", "", "", "", "", ""]
+            },
+            history: {
+                period: 0,
+                channelID: "",
+                wrkey: "",
+                rdkey: "",
+                fields: [0, 0, 0, 0, 0, 0, 0],
+                wSensors: [0, 0, 0, 0, 0, 0, 0],
+                wTypes: [0, 0, 0, 0, 0, 0, 0],
+                tFields: [0, 0, 0, 0, 0, 0, 0]
+            }
+        }
+        : {}
+    ),
+    account: {
+        name: "",
+        required: 0
+    }
+}
 
 export const configSlice = createSlice({
     name: 'config',
-    initialState: {
-        configState: 'default',
-        v: "",
-        comfort: {
-            temp: {
-                source: 0,
-                thing: 0,
-                ...(device() === 'WeatherMonitorBIM' 
-                    ? { 
-                        min: 0,
-                        max: 0
-                    } 
-                    : {
-                        min: [0, 0],
-                        max: [0, 0],
-                        wsensNum: 0,
-                        sens: 0,
-                        sound: 0
-                    }
-                )
-            },
-            hum: {
-                source: 0,
-                thing: 0,
-                ...(device() === 'WeatherMonitorBIM' 
-                    ? {
-                        min: 0,
-                        max: 0
-                    }
-                    : {
-                        min: [0, 0],
-                        max: [0, 0],
-                        wsensNum: 0,
-                        sound: 0
-                    } 
-                )
-            },
-            ...(device() === 'WeatherMonitorBIM'
-                ? {} 
-                : {
-                    iaq: {
-                        source: 0,
-                        sound: 0
-                    },
-                    co2: {
-                        source: 0,
-                        wsensNum: 0,
-                        sound: 0
-                    }
-                }
-            ),
-        },
-        network: {
-            ssid: ["", "", ""],
-            pass: ["", "", ""],
-            ip: "",
-            mask: "",
-            gw: "",
-            dns1: "",
-            dns2: "",
-            type: 0
-        },
-        accessPoint: {
-            ssid: "",
-            pass: "",
-            chnl: 0,
-            ip: "",
-            mask: ""
-        },
-        weather: {
-            appid: ["", ""],
-            city: "",
-            cityid: 0,
-            lat: 0,
-            lon: 0,
-            provider: 0,
-            citysearch: 0,
-            corr: {
-                t: 0,
-                h: 0,
-                p: 0
-            }
-        },
-        lang: "en",
-        ...(device() === 'WeatherMonitorBIM'
-            ? {
-                sleep: 0,
-	            batK: 0
-            }
-            : {}
-        ),
-        units: {
-            pres: 0
-        },
-        clock: {
-            format: 0,
-            ntp: "",
-            utc: 0,
-            dlst: 0,
-            ntp_period: 0
-        },
-        display: {
-            ...(device() === 'WeatherMonitorBIM32'
-                ? {
-                    type: [0, 0],
-                    cntLeds: [0, 0],
-                    sLed: [0, 0],
-                    order: [[1, 2, 3, 4, 5, 6, 7, 8], [1, 2, 3, 4, 5, 6, 7, 8]],
-                    autoOff: [0, 0],
-                    nightOff: {
-                        need: [0, 0],
-                        from: ["00:00", "00:00"],
-                        to: ["00:00", "00:00"]
-                    },
-                    animation: {
-                        type: [0, 0],
-                        speed: [0, 0],
-                        points: [0, 0]
-                    },
-                    timeSlot: {
-                        period: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
-                        sensor: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
-                        data: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
-                        thing: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
-                        wsensor: {
-                            num: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
-                            type: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
-                        },
-                        color: [["", ""], ["", ""], ["", ""], ["", ""], ["", ""], ["", ""], ["", ""], ["", ""]]
-                    }
-                }
-                : {}
-            ),
-            model: [0, 0],
-            ...(device() === 'WeatherMonitorBIM' ? { dayTime: "" } : { dayTime: ["", ""] }),
-            ...(device() === 'WeatherMonitorBIM' ? { nightTime: "" } : { nightTime: ["", ""] }),
-            ...(device() === 'WeatherMonitorBIM' ? { brightMethod: 0 } : { brightMethod: [0, 0] }),
-            ...(device() === 'WeatherMonitorBIM'
-                ? { 
-                    brightness: {
-                        day: 0,
-                        night: 0,
-                        min: 0,
-                        max: 0
-                    }
-                }
-                : { 
-                    brightness: {
-                        day: [0, 0],
-                        night: [0, 0],
-                        min: [0, 0],
-                        max: [0, 0]
-                    }
-                }
-            ),
-            ...(device() === 'WeatherMonitorBIM' ? { lightSensor: 0 } : { lightSensor: [0, 0] }),
-            ...(device() === 'WeatherMonitorBIM' ? { sensitivity: 0 } : { sensitivity: [0, 0] }),
-            source: {
-                tempOut: {
-                    sens: 0,
-                    ...(device() === 'WeatherMonitorBIM32' ? { wsensNum: 0 } : {}),
-                    ...(device() === 'WeatherMonitorBIM32' ? { temp: 0 } : {}),
-                    thing: 0
-                },
-                humOut: {
-                    sens: 0,
-                    ...(device() === 'WeatherMonitorBIM32' ? { wsensNum: 0 } : {}),
-                    thing: 0
-                },
-                presOut: {
-                    sens: 0,
-                    ...(device() === 'WeatherMonitorBIM32' ? { wsensNum: 0 } : {}),
-                    thing: 0
-                },
-                tempIn: {
-                    sens: 0,
-                    ...(device() === 'WeatherMonitorBIM32' ? { wsensNum: 0 } : {}),
-                    ...(device() === 'WeatherMonitorBIM32' ? { temp: 0 } : {}),
-                    thing: 0
-                },
-                humIn: {
-                    sens: 0,
-                    ...(device() === 'WeatherMonitorBIM32' ? { wsensNum: 0 } : {}),
-                    thing: 0
-                },
-                volt: {
-                    sens: 0,
-                    ...(device() === 'WeatherMonitorBIM32' ? { wsensNum: 0 } : {}),
-                    ...(device() === 'WeatherMonitorBIM32' ? { volt: 0 } : {}),
-                    thing: 0,
-                    thingType: 0
-                },
-                bat: {
-                    sens: 0,
-                    ...(device() === 'WeatherMonitorBIM32' ? { wsensNum: 0 } : {}),
-                    thing: 0
-                },
-                descr: 0,
-                ...(device() === 'WeatherMonitorBIM32' 
-                    ? {
-                        wind: {
-                            speed: {
-                                sens: 1,
-                                wsensNum: 0,
-                                thing: 0
-                            },
-                            dir: {
-                                sens: 1,
-                                wsensNum: 0,
-                                thing: 0
-                            }
-                        }, 
-                        sequence: {
-                            name: ["", "", "", ""],
-                            temp: [0, 0, 0, 0],
-                            thngtemp: [0, 0, 0, 0],
-                            wsenstemp: [[0, 0], [0, 0], [0, 0], [0, 0]],
-                            hum: [0, 0, 0, 0],
-                            thnghum: [0, 0, 0, 0],
-                            wsenshum: [0, 0, 0, 0],
-                            dur: 5
-                        } 
-                    } 
-                    : {}
-                )
-            }
-        },
-        ...(device() === 'WeatherMonitorBIM32'
-            ? {
-                sound: {
-                    vol: 0,
-                    eq: 0,
-                    hourly: 0,
-                    hour: {
-                        from: "",
-                        to: ""
-                    }
-                }
-            }
-            :{}
-        ),
-        sensors: {
-            ...(device() === 'WeatherMonitorBIM32'
-                ? {
-                    bme680: {
-                        t: 0,
-                        h: 0,
-                        p: 0,
-                        i: 0
-                    },
-                    dht22: {
-                        t: 0,
-                        h: 0
-                    },
-                }
-                : {}
-            ),
-            bme280: {
-                t: 0,
-                h: 0,
-                p: 0
-            },
-            bmp180: {
-                t: 0,
-                p: 0
-            },
-            sht21: {
-                t: 0,
-                h: 0
-            },
-            ds18b20: {
-                t: 0
-            },
-            ...(device() === 'WeatherMonitorBIM32'
-                ? {
-                    esp32: {
-                        t: 0
-                    }
-                }
-                : {}
-            ),
-            max44009: {
-                l: 0
-            },
-            bh1750: {
-                l: 0
-            },
-            analog: {
-                v: 0
-            }
-        },
-        ...(device() === 'WeatherMonitorBIM32'
-            ? {
-                wsensor: {
-                    temp: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]],
-                    hum: [0, 0],
-                    pres: [0, 0],
-                    wind: {
-                        speed: [0, 0],
-                        dir: [0, 0]
-                    },
-                    light: [0, 0],
-                    co2: [0, 0],
-                    volt: [0, 0],
-                    curr: [0, 0],
-                    pow: [0, 0],
-                    enrg: [0, 0],
-                    freq: [0, 0],
-                    bat: {
-                        k: [0, 0],
-                        type: [0, 0]
-                    },
-                    expire: [0, 0],
-                    channel: 0
-                }
-            }
-            : {}
-        ),
-        thingspeakSend: {
-            period: 0,
-            channelID: "",
-            wrkey: "",
-            rdkey: "",
-            fields: [0, 0, 0, 0, 0, 0, 0, 0],
-            types: [0, 0, 0, 0, 0, 0, 0, 0],
-            ...(device() === 'WeatherMonitorBIM32'
-                ? {
-                    wsensors: [0, 0, 0, 0, 0, 0, 0, 0],
-                    wtypes: [0, 0, 0, 0, 0, 0, 0, 0]
-                }
-                : {}
-            )
-        },
-        thingspeakReceive: {
-            period: 0,
-            channelID: "",
-            rdkey: "",
-            expire: 0
-        },
-        narodmonSend: {
-            period: 0,
-            lat: "",
-            lon: "",
-            name: "",
-            sensors: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            types: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            metrics: ["", "", "", "", "", "", "", "", "", "", "", ""],
-            ...(device() === 'WeatherMonitorBIM32'
-                ? {
-                    wsensors: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                    wtypes: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-                }
-                : {}
-            )
-        },
-        ...(device() === 'WeatherMonitorBIM32'
-            ? {
-                mqttSend: {
-                    period: 0,
-                    broker: "",
-                    port: 1883,
-                    user: "",
-                    pass: "",
-                    sensors: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                    types: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                    wsensors: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                    wtypes: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                    topics: ["", "", "", "", "", "", "", "", "", "", "", ""]
-                },
-                history: {
-                    period: 0,
-                    channelID: "",
-                    wrkey: "",
-                    rdkey: "",
-                    fields: [0, 0, 0, 0, 0, 0, 0],
-                    wSensors: [0, 0, 0, 0, 0, 0, 0],
-                    wTypes: [0, 0, 0, 0, 0, 0, 0],
-                    tFields: [0, 0, 0, 0, 0, 0, 0]
-                }
-            }
-            : {}
-        ),
-        account: {
-            name: "",
-            required: 0
-        }
-    },
+    initialState,
     reducers: {
         configStateChange: (state, action) => { state.configState = action.payload },
         setConfigState: (state, action) => { Object.assign(state, action.payload) },
@@ -612,10 +633,31 @@ export const configSlice = createSlice({
         thingspeakSendWsensorsChange: (state, action) => { if(state.thingspeakSend.wsensors) state.thingspeakSend.wsensors[action.payload.num] = action.payload.val },
         thingspeakSendWtypesChange: (state, action) => { if(state.thingspeakSend.wtypes) state.thingspeakSend.wtypes[action.payload.num] = action.payload.val },
 
-        thingspeakReceivePeriodChange: (state, action) => { state.thingspeakReceive.period = action.payload },
-        thingspeakReceiveChannelIdChange: (state, action) => { state.thingspeakReceive.channelID = action.payload },
-        thingspeakReceiveRdkeyChange: (state, action) => { state.thingspeakReceive.rdkey = action.payload },
-        thingspeakReceiveExpireChange: (state, action) => { state.thingspeakReceive.expire = action.payload },
+        thingspeakReceivePeriodChange: (state, action) => {
+            if(Array.isArray(state.thingspeakReceive.period)) { state.thingspeakReceive.period[action.payload.num] = action.payload.val; }
+            else { state.thingspeakReceive.period = action.payload.val; }
+        },
+        thingspeakReceiveChannelIdChange: (state, action) => {
+            if(Array.isArray(state.thingspeakReceive.channelID)) { state.thingspeakReceive.channelID[action.payload.num] = action.payload.val; } 
+            else { state.thingspeakReceive.channelID = action.payload.val; }
+        },
+        thingspeakReceiveRdkeyChange: (state, action) => {
+            if(Array.isArray(state.thingspeakReceive.rdkey)) { state.thingspeakReceive.rdkey[action.payload.num] = action.payload.val; }
+            else { state.thingspeakReceive.rdkey = action.payload.val; }
+        },
+        thingspeakReceiveExpireChange: (state, action) => {
+            if(Array.isArray(state.thingspeakReceive.expire)) { state.thingspeakReceive.expire[action.payload.num] = action.payload.val; }
+            else { state.thingspeakReceive.expire = action.payload.val; }
+        },
+        thingspeakReceiveNameChange: (state, action) => {
+            if(state.thingspeakReceive.name) { state.thingspeakReceive.name[action.payload.num] = action.payload.val; }
+        },
+        thingspeakReceiveFieldsNameChange: (state, action) => {
+            if(state.thingspeakReceive.fields) { state.thingspeakReceive.fields.name[action.payload.ch][action.payload.field] = action.payload.val; }
+        },
+        thingspeakReceiveFieldsUnitsChange: (state, action) => {
+            if(state.thingspeakReceive.fields) { state.thingspeakReceive.fields.units[action.payload.ch][action.payload.field] = action.payload.val; }
+        },
 
         narodmonSendPeriodChange: (state, action) => { state.narodmonSend.period = action.payload },
         narodmonSendLatChange: (state, action) => { state.narodmonSend.lat = action.payload },
@@ -701,6 +743,7 @@ export const {
     historyPriodChange, historyChannelIDChange, historyWrkeyChange, historyRdkeyChange,
     historyFieldsChange, historyWsensorsChange, historyWtypesChange, historyTfieldsChange,
     thingspeakReceivePeriodChange, thingspeakReceiveChannelIdChange, thingspeakReceiveRdkeyChange, thingspeakReceiveExpireChange,
+    thingspeakReceiveFieldsNameChange, thingspeakReceiveFieldsUnitsChange, thingspeakReceiveNameChange,
     thingspeakSendPeriodChange, thingspeakSendChannelIdChange, thingspeakSendWrkeyChange, thingspeakSendRdkeyChange,
     thingspeakSendFieldsChange, thingspeakSendTypesChange, thingspeakSendWsensorsChange, thingspeakSendWtypesChange,
     narodmonSendPeriodChange, narodmonSendLatChange, narodmonSendLonChange, narodmonSendNameChange, narodmonSendSensorsChange,

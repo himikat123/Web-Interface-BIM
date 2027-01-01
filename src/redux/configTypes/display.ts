@@ -57,7 +57,7 @@ export interface iDisplay {
         volt: {
             sens: number,
             wsensNum?: number,
-            volt: number,
+            volt?: number,
             thing: number,
             thingType: number
         },

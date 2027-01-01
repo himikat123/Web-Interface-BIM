@@ -360,6 +360,7 @@ export interface iCloudSensorType {
 }
 
 export interface iThingReceiveValid {
+    num: number,
     setIsValid(valid: boolean): void
 }
 

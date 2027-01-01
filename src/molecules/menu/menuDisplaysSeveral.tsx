@@ -15,12 +15,12 @@ export default function MenuDisplaysSeveral(props: iMenuItems) {
         title={i18n.t('display.plural')} 
         mobile={props.mobile} 
         icon={<Monitor />} 
-        valid={validDisplay1}
+        valid={validDisplay1 && validDisplay2}
     >
         <MenuSubItem link={"/display1"} 
             current={props.current} 
             title={`${i18n.t('display.singular')} 1`} 
-            valid={validDisplay1 && validDisplay2} 
+            valid={validDisplay1} 
         />
         <MenuSubItem link={"/display2"} 
             current={props.current} 

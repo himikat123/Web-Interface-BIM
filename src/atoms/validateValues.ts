@@ -95,8 +95,17 @@ export const WsensorDataRelevance = (num: number) => {
     return !((data.time - (data.wsensor?.time[num] ?? 0) > ((config.wsensor?.expire[num] ?? 0) * 60)) && (data.wsensor?.time[num] ?? 0) > 0);
 }
 
-export const ThingspeakDataRelevance = () => {
+export const ThingspeakDataRelevance = (num: number) => {
     const config = store.getState().config;
     const data = store.getState().data;
-    return !(((data.time - data.thing.time) > (config.thingspeakReceive.expire * 60)) && data.thing.time > 0);
-}
+
+    const expire = Array.isArray(config.thingspeakReceive.expire)
+        ? config.thingspeakReceive.expire[num]
+        : config.thingspeakReceive.expire;
+
+    const thingTime = Array.isArray(data.thing.time)
+        ? data.thing.time[num]
+        : data.thing.time;
+
+    return !(((data.time - thingTime) > (expire * 60)) && thingTime > 0);
+};

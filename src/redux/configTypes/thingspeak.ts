@@ -10,8 +10,13 @@ export interface iThingspeakSend {
 }
 
 export interface iThingspeakReceive {
-    period: number,
-    channelID: string,
-    rdkey: string,
-    expire: number
+    period: number | number[];
+    channelID: string | string[];
+    rdkey: string | string[];
+    expire: number | number[];
+    name?: string[];
+    fields?: {
+        name: string[][];
+        units: string[][];
+    };
 }

@@ -19,13 +19,13 @@ export default function Status() {
     
     useEffect(() => {
         const versionFile = device() === 'WeatherMonitorBIM32'
-            ? `https://raw.githubusercontent.com/himikat123/Weather-monitor-BIM32/master/BIM32_Arduino/src/globals.hpp?random=${Math.random()}`
-            : `https://raw.githubusercontent.com/himikat123/Weather-Monitor-BIM/master/BIM_Arduino/globals.hpp?random=${Math.random()}`
+            ? `https://raw.githubusercontent.com/himikat123/Weather-monitor-BIM32/refs/heads/master/BIM32PlatformIO/src/globals.hpp?random=${Math.random()}`
+            : `https://raw.githubusercontent.com/himikat123/Weather-Monitor-BIM/refs/heads/master/BIM_Arduino/globals.hpp?random=${Math.random()}`
         fetch(versionFile)
         .then(response => response.text())
         .then(text => {
             try {
-                let regex = device() === 'WeatherMonitorBIM' ? /fw\[7\] = "(v.+)"/gm : /FW "(v.+)"/gm;
+                let regex = /FW "(v.+)"/gm;
                 setGitFW(regex.exec(text)![1]);
             }
             catch(err) {console.log(err)}

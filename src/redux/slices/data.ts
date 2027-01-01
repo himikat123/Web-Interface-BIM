@@ -184,9 +184,17 @@ export const dataSlice = createSlice({
             )
         },
         thing: {
-            time: 0,
-            data: Array(8).fill(-40400),
-            ...(device() === 'WeatherMonitorBIM32' && { history: createHistoryMatrix() })
+            ...(device() === 'WeatherMonitorBIM32'
+                ? {
+                    time: [0, 0],
+                    data: [Array(8).fill(-40400), Array(8).fill(-40400)],
+                    history: createHistoryMatrix()
+                }
+                : {
+                    time: 0,
+                    data: Array(8).fill(-40400)
+                }
+            )
         },
         fs: { 
             total: -1,

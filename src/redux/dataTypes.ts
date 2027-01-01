@@ -34,8 +34,8 @@ export interface iDat {
     weather: iSensorWeatherData,
     battery?: iBattery,
     thing: {
-        time: number,
-        data: number[],
+        time: number | number[],
+        data: number[] | number[][],
         history?: number[][]
     },
     fs: { 

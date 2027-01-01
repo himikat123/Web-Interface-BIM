@@ -12,7 +12,8 @@ import MenuSound from "../molecules/menu/menuSound";
 import MenuComfort from "../molecules/menu/menuComfort";
 import MenuHistory from "../molecules/menu/menuHistory";
 import MenuDataSend from "../molecules/menu/menuDataSend";
-import MenuDataReceive from "../molecules/menu/menuDataReceive";
+import MenuDataReceiveSingle from "../molecules/menu/menuDataReceiveSingle";
+import MenuDataReceiveSeveral from "../molecules/menu/menuDataReceiveSeveral";
 import MenuSystem from '../molecules/menu/menuSystem';
 
 export default function MenuItems(props: iMenuItems) {
@@ -33,7 +34,8 @@ export default function MenuItems(props: iMenuItems) {
         <MenuComfort current={props.current} mobile={props.mobile} />
         {device() === 'WeatherMonitorBIM32' && <MenuHistory current={props.current} mobile={props.mobile} />}
         <MenuDataSend current={props.current} mobile={props.mobile} />
-        <MenuDataReceive current={props.current} mobile={props.mobile} />
+        {device() === 'WeatherMonitorBIM' && <MenuDataReceiveSingle current={props.current} mobile={props.mobile} />}
+        {device() === 'WeatherMonitorBIM32' && <MenuDataReceiveSeveral current={props.current} mobile={props.mobile} />}
         <MenuSystem current={props.current} mobile={props.mobile} submenuOpen={systemSubmenuOpen}/>
     </>
 }

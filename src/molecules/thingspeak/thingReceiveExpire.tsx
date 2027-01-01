@@ -8,13 +8,18 @@ import type { iThingReceiveValid } from '../../interfaces';
 export default function ThingReceiveExpire(props: iThingReceiveValid) {
     const dispatch = useDispatch();
     const config = useSelector((state: iConfig) => state.config);
-        
+    const rx = config.thingspeakReceive;
+
+    const period = Array.isArray(rx.period) ? rx.period[props.num] : rx.period;
+    const expire = Array.isArray(rx.expire) ? rx.expire[props.num] : rx.expire;
+
     return <div className="mt-8">
-        <NumberInput label={i18n.t('dataExpirationTime')}
-            value={config.thingspeakReceive.expire}
-            min={config.thingspeakReceive.period}
+        <NumberInput
+            label={i18n.t('dataExpirationTime')}
+            value={expire}
+            min={period}
             max={999}
-            onChange={val => dispatch(cf.thingspeakReceiveExpireChange(val))}
+            onChange={val => dispatch(cf.thingspeakReceiveExpireChange({ num: props.num, val }))}
             isValid={valid => props.setIsValid(valid)}
         />
     </div>

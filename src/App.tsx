@@ -122,7 +122,9 @@ function App() {
                     <Route path={'/sound'}          element={ <Sound /> } />
                     <Route path={'/comfort'}        element={ <Comfort /> } />
                     <Route path={'/history'}        element={ <History /> } />
-                    <Route path={'/receive'}        element={ <ReceiveThingspeak /> } />
+                    <Route path={'/receive'}        element={ <ReceiveThingspeak num={0} /> } />
+                    <Route path={'/receive1'}       element={ <ReceiveThingspeak num={0} /> } />
+                    <Route path={'/receive2'}       element={ <ReceiveThingspeak num={1} /> } />
                     <Route path={'/sendthingspeak'} element={ <SendThingspeak /> } />
                     <Route path={'/sendnarodmon'}   element={ <SendNarodmon /> } />
                     <Route path={'/sendmqtt'}       element={ <SendMqtt /> } />

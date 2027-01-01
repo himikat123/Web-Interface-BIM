@@ -7,28 +7,30 @@ import CardThingReceivePeriodExpire from "../organisms/thingspeak/cardThingRecei
 import CardThingReceiveCHID from "../organisms/thingspeak/cardThingReceiveCHID";
 import CardThingReceiveRdKey from "../organisms/thingspeak/cardThingReceiveRdKey";
 
-export default function ReceiveThingspeak() {
+export default function ReceiveThingspeak(props: { num: number }) {
     const config = useSelector((state: iConfig) => state.config);
+    const rx = config.thingspeakReceive;
+    const period = Array.isArray(rx.period) ? rx.period[props.num] : rx.period;
 
     const content = <>
         {/* On/Off */}
-        <CardThingReceiveOnOff />
+        <CardThingReceiveOnOff num={props.num} period={period} />
 
-        {config.thingspeakReceive.period > 0 && <>
+        {period > 0 && <>
             {/* Period & Data expire */}
-            <CardThingReceivePeriodExpire />
+            <CardThingReceivePeriodExpire num={props.num} />
 
             {/* Channel ID */}
-            <CardThingReceiveCHID />
+            <CardThingReceiveCHID num={props.num} />
 
             {/* Read API Key */}
-            <CardThingReceiveRdKey />
+            <CardThingReceiveRdKey num={props.num} />
         </>}
-    </>
+    </>;
 
     return <TwoColumns navbar={true}
-        header={[i18n.t('dataReceive')]} 
+        header={[i18n.t('receiveFromThingspeak') + ' ' + String(props.num + 1)]} 
         content={[content]} 
         buttons={['save', 'reset']} 
-    />
+    />;
 }

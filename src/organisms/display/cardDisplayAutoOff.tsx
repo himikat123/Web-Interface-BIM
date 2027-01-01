@@ -9,7 +9,7 @@ import Toggle from "../../atoms/toggle";
 import type { iConfig } from "../../redux/configTypes";
 import type { iData } from "../../redux/dataTypes";
 import type { iDisplay } from "../../interfaces";
-import { display1ValidChange } from "../../redux/slices/valid";
+import { display1ValidChange, display2ValidChange } from "../../redux/slices/valid";
 import * as cf from "../../redux/slices/config";
 
 export default function CardDisplayAutoOff(props: iDisplay) {
@@ -24,7 +24,7 @@ export default function CardDisplayAutoOff(props: iDisplay) {
                 max={1440}
                 label={i18n.t('turnOffDisplayWhenIdle')}
                 onChange={val => dispatch(cf.displayAutoOffChange({num: props.num, val: val}))}
-                isValid={valid => dispatch(display1ValidChange(valid))}
+                isValid={valid => dispatch(props.num === 0 ? display1ValidChange(valid) : display2ValidChange(valid))}
             />
             <div className="mt-1">
                 (0 - {i18n.t('neverTurnOff')})

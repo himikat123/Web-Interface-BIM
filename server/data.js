@@ -220,16 +220,31 @@ const data = (cookieCode) => {
             }
         },
         thing: {
-            time: Math.floor(date - random(600, 660)), // 10 - 11 minutes ago
+            time: [
+                Math.floor(date - random(600, 660)),  // 10 - 11 minutes ago
+                Math.floor(date - random(1200, 1320)) // 20 - 22 minutes ago
+            ],
             data: [
-                random(-5, -4), 
-                random(56, 59), 
-                random(870, 1085), 
-                Math.round(random(2, 4)), 
-                -40400.0, 
-                random(99, 102), 
-                random(1359, 1362), 
-                random(-12, -10)
+                [
+                    random(-5, -4), 
+                    random(56, 59), 
+                    random(870, 1085), 
+                    Math.round(random(2, 4)), 
+                    -40400.0, 
+                    random(99, 102), 
+                    random(1359, 1362), 
+                    random(-12, -10)
+                ],
+                [
+                    random(-5, -4), 
+                    random(56, 59), 
+                    random(870, 1085), 
+                    Math.round(random(2, 4)), 
+                    -40400.0, 
+                    random(99, 102), 
+                    random(1359, 1362), 
+                    random(-12, -10)
+                ]
             ],
             history: [
                 randomRow(-25, 40),

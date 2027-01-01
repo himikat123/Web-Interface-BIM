@@ -19,24 +19,55 @@ export default function Backup() {
     let fileReader: any;
 
     const handleFileRead = (e: any) => {
-        const content: string = fileReader.result;
+        const content: string = e.target.result;
         try {
             const fileJSON = JSON.parse(content);
-            if(fileJSON.v === config.v) {
+            if(fileJSON.network) {
+                const migrated = migrateConfig(config, fileJSON);
                 setFileVersOK(true);
-                setFile(JSON.stringify(fileJSON));
-            }
+                setFile(JSON.stringify(migrated));
+                console.log(migrated);
+            } 
             else {
                 setFileVersOK(false);
-                alert("Incorrect version of JSON file");
+                alert("Incorrect JSON file");
             }
-        }
-        catch(e) {
-            console.error(e);
+        } catch (err) {
+            console.error(err);
             setFileVersOK(false);
             alert("Incorrect JSON structure");
         }
     };
+
+    function migrateConfig(template: any, backup: any): any {
+        if(backup === null || backup === undefined) return template;
+        if(Array.isArray(template)) {
+            if(Array.isArray(backup)) {
+                return template.map((item, idx) =>
+                    idx < backup.length ? migrateConfig(item, backup[idx]) : item
+                );
+            }
+            const migratedArr = [...template];
+            if(migratedArr.length > 0 && typeof backup === typeof migratedArr[0]) {
+                migratedArr[0] = backup;
+            }
+            return migratedArr;
+        }
+
+        if(typeof template === 'object' && typeof backup === 'object' && !Array.isArray(backup)) {
+            const result: any = {};
+            for(const key of Object.keys(template)) {
+                if(key === 'configState') continue;
+                result[key] = Object.prototype.hasOwnProperty.call(backup, key)
+                    ? migrateConfig(template[key], backup[key])
+                    : template[key];
+            }
+            return result;
+        }
+
+        if(typeof template === typeof backup) return backup;
+        return template;
+    }
 
     const changedFile = (event: any) => {
         setFilenameOK(event.target.files[0].name.endsWith('.json'));
